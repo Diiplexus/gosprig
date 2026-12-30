@@ -10,7 +10,7 @@ const (
 	defaultProductName = "gosprig"
 	defaultProPriceEUR = 49
 	defaultCheckoutURL = ""
-	defaultSupportMail = "support@gosprig.dev"
+	defaultSupportMail = "hello@gosprig.dev"
 	liteRepoURL        = "https://github.com/Diiplexus/gosprig"
 	ogImagePath        = "/static/og.png"
 )

@@ -358,7 +358,7 @@ func TestLoadConfigDefaults(t *testing.T) {
 	if cfg.LegalEntityName != "gosprig" {
 		t.Fatalf("LegalEntityName = %q", cfg.LegalEntityName)
 	}
-	if cfg.LegalContactEmail != "support@gosprig.dev" {
+	if cfg.LegalContactEmail != "hello@gosprig.dev" {
 		t.Fatalf("LegalContactEmail fallback = %q", cfg.LegalContactEmail)
 	}
 	if cfg.LegalJurisdiction != "Italy (EU)" {
