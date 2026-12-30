@@ -1,5 +1,6 @@
 # Fly.io config for the Lite landing. No Postgres: DATABASE_URL stays unset.
-# Deploy: fly deploy --ha=false
+# Official gosprig.dev deploy: fly deploy --ha=false
+# Kit users: change `app`, PUBLIC_URL, DOMAIN, PRODUCT_NAME, and LITE_REPO_PUBLIC before deploying.
 # Do not put secrets in this file.
 
 app = "gosprig"
@@ -14,7 +15,7 @@ primary_region = "fra"
   DOMAIN = "gosprig.dev"
   PRODUCT_NAME = "gosprig"
   PRO_PRICE_EUR = "49"
-  LITE_REPO_PUBLIC = "false"
+  LITE_REPO_PUBLIC = "true"
 
 [http_service]
   internal_port = 8080

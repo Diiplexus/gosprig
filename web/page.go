@@ -7,7 +7,7 @@ import (
 
 const (
 	// LiteRepoURL is the Lite GitHub repository. Public links stay hidden until
-	// LITE_REPO_PUBLIC is true so a private repo does not 404.
+	// LITE_REPO_PUBLIC is true.
 	LiteRepoURL = "https://github.com/Diiplexus/gosprig"
 
 	DefaultOGImagePath = "/static/og.png"

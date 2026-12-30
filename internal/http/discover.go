@@ -9,7 +9,7 @@ import (
 	"github.com/Diiplexus/gosprig/web"
 )
 
-// sitemapPaths lists public, indexable routes. Pro adds /pricing after rebase.
+// sitemapPaths lists public, indexable routes.
 var sitemapPaths = []string{"/", "/privacy", "/terms", "/cookies"}
 
 func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
