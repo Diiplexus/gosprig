@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="gosprig: Go SaaS starter kit">
+  <rect width="1200" height="630" fill="#020617"/>
+  <circle cx="980" cy="80" r="220" fill="#00add8" fill-opacity="0.16"/>
+  <rect x="72" y="72" width="72" height="72" rx="16" fill="#00add8" fill-opacity="0.18"/>
+  <text x="108" y="120" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="700" fill="#67e8f9">gs</text>
+  <text x="72" y="280" font-family="ui-sans-serif, system-ui, sans-serif" font-size="64" font-weight="700" fill="#f8fafc">gosprig</text>
+  <text x="72" y="350" font-family="ui-sans-serif, system-ui, sans-serif" font-size="32" fill="#cbd5e1">Go SaaS starter kit (templ + HTMX)</text>
+  <text x="72" y="520" font-family="ui-sans-serif, system-ui, sans-serif" font-size="24" fill="#94a3b8">Go stdlib · Postgres · templ/HTMX · Tailwind standalone</text>
+</svg>

@@ -1,0 +1,35 @@
+# Fly.io config for the Lite landing. No Postgres: DATABASE_URL stays unset.
+# Deploy: fly deploy --ha=false
+# Do not put secrets in this file.
+
+app = "gosprig"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HTTP_ADDR = ":8080"
+  PUBLIC_URL = "https://gosprig.dev"
+  DOMAIN = "gosprig.dev"
+  PRODUCT_NAME = "gosprig"
+  PRO_PRICE_EUR = "49"
+  LITE_REPO_PUBLIC = "false"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "15s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

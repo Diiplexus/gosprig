@@ -1,0 +1,7 @@
+# Automatic HTTPS via Let's Encrypt for {$DOMAIN}.
+# Production default host: gosprig.dev
+# Point the domain's A/AAAA records at this VPS before starting Caddy.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:8080
+}

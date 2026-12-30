@@ -1,0 +1,185 @@
+package web
+
+templ Landing(cfg Page) {
+	@Layout(cfg.LandingTitle(), cfg.LandingDescription(), cfg) {
+		@SiteHeader(cfg, true)
+		<main>
+			<section class="mx-auto max-w-6xl px-4 pb-20 pt-16 md:pt-24">
+				if cfg.ShowLiteRepo() {
+					<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300 hover:border-go-500/40">
+						<span>This landing page runs on the free public skeleton repo → { cfg.LiteRepoHref() }</span>
+					</a>
+				} else {
+					<p class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">The Lite source code is not public yet.</p>
+				}
+				<h1 class="mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-white md:text-6xl">{ cfg.ProductName }: Go SaaS starter kit</h1>
+				<p class="mt-5 max-w-2xl text-lg leading-8 text-slate-300">{ cfg.HeroSubtitle() }</p>
+				<div class="mt-8 flex flex-col gap-3 sm:flex-row">
+					<a href={ templ.SafeURL(cfg.CTAHref()) } class="inline-flex items-center justify-center rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.HeroCTALabel() }</a>
+					if cfg.ShowLiteRepo() {
+						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex items-center justify-center rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white hover:border-white/40">Clone the free Lite repo → { cfg.LiteRepoHref() }</a>
+					}
+				</div>
+				if cfg.ShowLiteRepo() {
+					<p class="mt-4 text-sm text-slate-400">
+						Same code you're looking at right now.
+						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="text-go-400 underline-offset-4 hover:underline">View source</a>.
+					</p>
+				}
+			</section>
+			<section id="problem" class="border-y border-white/10 bg-ink-900/50">
+				<div class="mx-auto max-w-6xl px-4 py-16">
+					<h2 class="text-3xl font-semibold tracking-tight">The problem</h2>
+					<p class="mt-3 max-w-2xl text-slate-300">Every new SaaS starts with the same ~40 hours of plumbing:</p>
+					<div class="card mt-8 overflow-hidden">
+						<table class="w-full text-left text-sm">
+							<thead class="bg-white/5 text-slate-400">
+								<tr>
+									<th class="px-4 py-3 font-medium">Task</th>
+									<th class="px-4 py-3 font-medium">Typical time</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-white/10">
+								<tr><td class="px-4 py-3">Auth (signup, login, sessions)</td><td class="px-4 py-3 font-mono text-slate-300">8–10h</td></tr>
+								<tr><td class="px-4 py-3">Stripe Checkout + webhooks (verified, idempotent)</td><td class="px-4 py-3 font-mono text-slate-300">8–12h</td></tr>
+								<tr><td class="px-4 py-3">Subscriptions + customer portal + access gating</td><td class="px-4 py-3 font-mono text-slate-300">6–8h</td></tr>
+								<tr><td class="px-4 py-3">Transactional emails</td><td class="px-4 py-3 font-mono text-slate-300">3–4h</td></tr>
+								<tr><td class="px-4 py-3">Postgres schema + migrations</td><td class="px-4 py-3 font-mono text-slate-300">3–4h</td></tr>
+								<tr><td class="px-4 py-3">Landing page + SEO basics</td><td class="px-4 py-3 font-mono text-slate-300">4–6h</td></tr>
+								<tr><td class="px-4 py-3">Docker + deploy</td><td class="px-4 py-3 font-mono text-slate-300">2–4h</td></tr>
+								<tr class="bg-white/5 font-semibold"><td class="px-4 py-3">Total</td><td class="px-4 py-3 font-mono">~34–48h</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<p class="mt-6 text-slate-300">With { cfg.ProductName } Pro: ~1 hour to a running app that takes payments.</p>
+				</div>
+			</section>
+			<section id="compare" class="mx-auto max-w-6xl px-4 py-16">
+				<h2 class="text-3xl font-semibold tracking-tight">Lite (free) vs Pro ({ cfg.PriceLabel() })</h2>
+				<div class="card mt-8 overflow-x-auto">
+					<table class="w-full min-w-[640px] text-left text-sm">
+						<thead class="bg-white/5 text-slate-400">
+							<tr>
+								<th class="px-4 py-3 font-medium"></th>
+								<th class="px-4 py-3 font-medium">Lite (free, MIT)</th>
+								<th class="px-4 py-3 font-medium">Pro ({ cfg.PriceOneTime() })</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-white/10">
+							<tr><td class="px-4 py-3">Screens</td><td class="px-4 py-3">{ LiteScreens }</td><td class="px-4 py-3">Landing, Login/Signup, Pricing, protected <code>/app</code> (plan status), Account/Billing</td></tr>
+							<tr><td class="px-4 py-3">Go stdlib <code>net/http</code> (1.22+ routing)</td><td class="px-4 py-3">✅</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">templ + HTMX + Tailwind standalone (no Node)</td><td class="px-4 py-3">✅</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">PostgreSQL + SQL migrations (goose)</td><td class="px-4 py-3">✅</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">Dockerfile + docker-compose.yml + .env.example + Makefile</td><td class="px-4 py-3">✅</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">Auth: email/password (Argon2/bcrypt), HttpOnly session cookie stored in Postgres</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3"><code>RequireAuth</code> / <code>RequirePaid</code> middlewares</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">Stripe Checkout (one-time + subscription)</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">Idempotent, signature-verified Stripe webhooks</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">Stripe Customer Portal</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3"><code>Mailer</code> interface + Resend over plain HTTP (no SDK) + stdout fallback; welcome + payment emails</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">Optional Plausible/Umami snippet in layout</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+							<tr><td class="px-4 py-3">Lifetime updates</td><td class="px-4 py-3">—</td><td class="px-4 py-3">✅</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<section class="border-y border-white/10 bg-ink-900/50">
+				<div class="mx-auto max-w-6xl px-4 py-16">
+					<h2 class="text-3xl font-semibold tracking-tight">Lite and Pro</h2>
+					<p class="mt-4 max-w-3xl text-lg leading-8 text-slate-300">{ cfg.ArchitectureCopy() }</p>
+				</div>
+			</section>
+			<section id="features" class="mx-auto max-w-6xl px-4 py-16">
+				<h2 class="text-3xl font-semibold tracking-tight">Pro features</h2>
+				<p class="mt-3 max-w-2xl text-slate-300">These features are in the Pro edition. Lite serves this landing, legal pages, cookie consent, and healthcheck.</p>
+				<div class="mt-8 grid gap-4 md:grid-cols-2">
+					<div class="card p-6">
+						<h3 class="font-semibold text-white">Payments that don't lie.</h3>
+						<p class="mt-2 text-sm leading-6 text-slate-300">Stripe Checkout for one-time and subscriptions; webhooks verified, stored and processed idempotently. Replays and out-of-order events handled.</p>
+					</div>
+					<div class="card p-6">
+						<h3 class="font-semibold text-white">Auth you don't think about.</h3>
+						<p class="mt-2 text-sm leading-6 text-slate-300">Argon2/bcrypt hashing, HttpOnly session cookies in Postgres, <code>RequireAuth</code> and <code>RequirePaid</code> middlewares.</p>
+					</div>
+					<div class="card p-6">
+						<h3 class="font-semibold text-white">Billing self-service.</h3>
+						<p class="mt-2 text-sm leading-6 text-slate-300">Account page with a button to Stripe Customer Portal.</p>
+					</div>
+					<div class="card p-6">
+						<h3 class="font-semibold text-white">Email without an SDK.</h3>
+						<p class="mt-2 text-sm leading-6 text-slate-300">A <code>Mailer</code> interface, Resend over plain HTTP in one file (free tier: 3,000 emails/month), stdout fallback locally. Two emails: welcome and payment confirmation.</p>
+					</div>
+					<div class="card p-6">
+						<h3 class="font-semibold text-white">Analytics, optional.</h3>
+						<p class="mt-2 text-sm leading-6 text-slate-300">One Plausible/Umami snippet in the layout. No homemade dashboard.</p>
+					</div>
+					<div class="card p-6">
+						<h3 class="font-semibold text-white">Server-rendered, fast.</h3>
+						<p class="mt-2 text-sm leading-6 text-slate-300">templ + HTMX + Tailwind standalone. No Node build pipeline. One binary.</p>
+					</div>
+				</div>
+			</section>
+			<section class="border-y border-white/10 bg-ink-900/50">
+				<div class="mx-auto max-w-6xl px-4 py-16">
+					<h2 class="text-3xl font-semibold tracking-tight">How it works (3 steps)</h2>
+					<ol class="mt-8 grid gap-4 md:grid-cols-3">
+						<li class="card p-6">
+							<p class="font-mono text-xs text-go-400">01</p>
+							<p class="mt-3 text-sm leading-6 text-slate-200">{ cfg.HowItWorksIntro() }</p>
+						</li>
+						<li class="card p-6">
+							<p class="font-mono text-xs text-go-400">02</p>
+							<p class="mt-3 text-sm leading-6 text-slate-200"><code>make dev</code> starts Postgres, migrations, and the server. Lite does not use Stripe or Resend keys.</p>
+						</li>
+						<li class="card p-6">
+							<p class="font-mono text-xs text-go-400">03</p>
+							<p class="mt-3 text-sm leading-6 text-slate-200">Deploy the binary or Docker image. Lite serves this landing, the legal pages, and <code>/healthz</code>.</p>
+						</li>
+					</ol>
+					<p class="mt-6 text-sm leading-6 text-slate-300">Pro setup, after you have Pro: set Stripe and Resend keys, then forward webhooks with the Stripe CLI.</p>
+					<p class="mt-3 font-mono text-xs leading-6 text-slate-400">Lite architecture: <code>browser → templ/HTMX → net/http handlers → Postgres</code>. Pro adds <code>Stripe → /webhooks/stripe → events table → handler</code>.</p>
+				</div>
+			</section>
+			<section id="pricing" class="mx-auto max-w-6xl px-4 py-16">
+				<h2 class="text-3xl font-semibold tracking-tight">Pricing</h2>
+				<div class="card mt-8 max-w-2xl p-8">
+					<p class="text-4xl font-semibold">{ cfg.PriceOneTime() }</p>
+					if cfg.CheckoutLive() {
+						<p class="mt-2 text-slate-300">(launch price, then €79). No subscription. Unlimited projects. Lifetime updates.</p>
+						<p class="mt-4 text-sm leading-6 text-slate-300">Checkout is handled by the payment provider linked from the Get Pro button. Delivery details are shown after payment.</p>
+						<p class="mt-3 text-sm leading-6 text-slate-300">The code you get uses <strong>Stripe</strong>, so you charge your own customers with your own Stripe account.</p>
+						<p class="mt-3 text-sm leading-6 text-slate-300"><strong>Guarantee:</strong> If it doesn't run following the README within 14 days, email <a class="text-go-400 hover:underline" href={ templ.SafeURL("mailto:" + cfg.SupportEmail) }>{ cfg.SupportEmail }</a> for a full refund.</p>
+					} else {
+						<p class="mt-2 text-slate-300">Pro is not on sale yet. { cfg.PriceLabel() } is the planned launch price.</p>
+						<p class="mt-4 text-sm leading-6 text-slate-300">Join the Pro waitlist and we will email you when checkout opens. Lite stays free under the MIT license.</p>
+					}
+					<a href={ templ.SafeURL(cfg.CTAHref()) } class="mt-6 inline-flex rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.PricingCTALabel() }</a>
+				</div>
+			</section>
+			<section id="faq" class="border-y border-white/10 bg-ink-900/50">
+				<div class="mx-auto max-w-6xl px-4 py-16">
+					<h2 class="text-3xl font-semibold tracking-tight">FAQ</h2>
+					<div class="mt-8 space-y-3">
+						for _, item := range FAQItems(cfg) {
+							<details class="card p-5">
+								<summary class="cursor-pointer font-medium">{ item.Question }</summary>
+								<p class="mt-3 text-sm leading-6 text-slate-300">{ item.Answer }</p>
+							</details>
+						}
+					</div>
+				</div>
+			</section>
+			<section class="mx-auto max-w-6xl px-4 py-20 text-center">
+				<h2 class="text-3xl font-semibold tracking-tight md:text-4xl">Stop rebuilding the same plumbing.</h2>
+				<p class="mt-4 text-slate-300">{ cfg.FinalCTACopy() }</p>
+				<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+					<a href={ templ.SafeURL(cfg.CTAHref()) } class="inline-flex rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.FinalCTALabel() }</a>
+					if cfg.ShowLiteRepo() {
+						<span class="hidden text-slate-500 sm:inline">·</span>
+						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex rounded-full border border-white/15 px-6 py-3 text-sm font-semibold hover:border-white/40">Clone Lite</a>
+					}
+				</div>
+			</section>
+		</main>
+	}
+}

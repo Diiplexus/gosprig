@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-950 text-slate-100 antialiased;
+  }
+
+  ::selection {
+    background: rgba(0, 173, 216, 0.35);
+  }
+}
+
+@layer components {
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .card {
+    @apply rounded-2xl border border-white/10 bg-ink-900/80 shadow-glow;
+  }
+
+  code {
+    @apply rounded bg-white/10 px-1 py-0.5 font-mono text-[0.85em] text-go-400;
+  }
+
+  .legal-copy h2 {
+    @apply mt-8 text-xl font-semibold text-white;
+  }
+
+  .legal-copy ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+}

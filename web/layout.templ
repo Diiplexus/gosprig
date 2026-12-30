@@ -1,0 +1,195 @@
+package web
+
+templ Layout(title, description string, cfg Page) {
+	<!DOCTYPE html>
+	<html lang="en" class="h-full" data-analytics-allowed={ analyticsAttr(cfg.AnalyticsAllowed) }>
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+			<meta name="description" content={ description }/>
+			if cfg.NoIndex {
+				<meta name="robots" content="noindex"/>
+			}
+			<meta property="og:title" content={ title }/>
+			<meta property="og:description" content={ description }/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:site_name" content={ cfg.ProductName }/>
+			<meta property="og:image" content={ cfg.ResolvedOGImage() }/>
+			<meta property="og:image:width" content="1200"/>
+			<meta property="og:image:height" content="630"/>
+			<meta property="og:image:type" content="image/png"/>
+			<meta property="og:image:alt" content={ cfg.OGImageAlt() }/>
+			<meta name="twitter:card" content="summary_large_image"/>
+			<meta name="twitter:title" content={ title }/>
+			<meta name="twitter:description" content={ description }/>
+			<meta name="twitter:image" content={ cfg.ResolvedOGImage() }/>
+			if !cfg.NoIndex && cfg.CanonicalPath != "" {
+				<link rel="canonical" href={ cfg.CanonicalURL() }/>
+				<meta property="og:url" content={ cfg.CanonicalURL() }/>
+			}
+			if cfg.JSONLD != "" {
+				@jsonLDScript(cfg.JSONLD)
+			}
+			<link rel="icon" href="/favicon.ico" sizes="any"/>
+			<link rel="icon" type="image/png" sizes="48x48" href={ cfg.StaticHref("/static/favicon-48.png") }/>
+			<link rel="icon" type="image/png" sizes="192x192" href={ cfg.StaticHref("/static/favicon-192.png") }/>
+			<link rel="apple-touch-icon" href={ cfg.StaticHref("/static/apple-touch-icon.png") }/>
+			<link rel="stylesheet" href={ cfg.StaticHref("/static/css/app.css") }/>
+			<script src={ cfg.StaticHref("/static/js/htmx.min.js") } defer></script>
+		</head>
+		<body class="min-h-full grid-bg">
+			<div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,173,216,0.16),_transparent_55%)]"></div>
+			<div class={ layoutPad(cfg) }>
+				{ children... }
+				@SiteFooter(cfg)
+			</div>
+			if cfg.ShowConsentBanner {
+				@ConsentBanner(cfg)
+			}
+		</body>
+	</html>
+}
+
+templ SiteHeader(cfg Page, onLanding bool) {
+	<header class="sticky top-0 z-20 border-b border-white/10 bg-ink-950/80 backdrop-blur">
+		<div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+			<a href="/" class="flex items-center gap-2 font-semibold tracking-tight">
+				<span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-go-500/15 text-go-400">Go</span>
+				<span>{ cfg.ProductName }</span>
+			</a>
+			<nav class="hidden items-center gap-6 text-sm text-slate-300 md:flex" aria-label="Site">
+				<a href={ templ.SafeURL(sectionHref(onLanding, "problem")) } class="hover:text-white">Problem</a>
+				<a href={ templ.SafeURL(sectionHref(onLanding, "compare")) } class="hover:text-white">Lite vs Pro</a>
+				<a href={ templ.SafeURL(sectionHref(onLanding, "pricing")) } class="hover:text-white">Pricing</a>
+				<a href={ templ.SafeURL(sectionHref(onLanding, "faq")) } class="hover:text-white">FAQ</a>
+				if cfg.ShowLiteRepo() {
+					<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="hover:text-white">GitHub</a>
+				}
+			</nav>
+			<div class="flex items-center gap-2">
+				<details class="relative md:hidden">
+					<summary class="cursor-pointer list-none rounded-full border border-white/15 px-3 py-2 text-sm">Menu</summary>
+					<div class="absolute right-0 mt-2 w-44 rounded-xl border border-white/10 bg-ink-900 p-3 text-sm text-slate-200 shadow-glow">
+						<a href={ templ.SafeURL(sectionHref(onLanding, "problem")) } class="block py-1">Problem</a>
+						<a href={ templ.SafeURL(sectionHref(onLanding, "compare")) } class="block py-1">Lite vs Pro</a>
+						<a href={ templ.SafeURL(sectionHref(onLanding, "pricing")) } class="block py-1">Pricing</a>
+						<a href={ templ.SafeURL(sectionHref(onLanding, "faq")) } class="block py-1">FAQ</a>
+						if cfg.ShowLiteRepo() {
+							<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="block py-1">GitHub</a>
+						}
+					</div>
+				</details>
+				<a href={ templ.SafeURL(checkoutHref(cfg, onLanding)) } class="rounded-full bg-go-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.HeaderCTALabel() }</a>
+			</div>
+		</div>
+	</header>
+}
+
+templ SiteFooter(cfg Page) {
+	<footer class="border-t border-white/10">
+		<div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-slate-400">
+			<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+				<p>{ cfg.ProductName } · <a class="hover:text-white" href={ templ.SafeURL(cfg.PublicURL) }>{ cfg.DisplayHost() }</a> · <a class="hover:text-white" href={ templ.SafeURL("mailto:" + cfg.SupportEmail) }>{ cfg.SupportEmail }</a></p>
+				<p>
+					<span id="health-status" hx-get="/partials/status" hx-trigger="load" hx-swap="innerHTML">checking health…</span>
+				</p>
+			</div>
+			<nav class="flex flex-wrap gap-x-4 gap-y-2" aria-label="Legal">
+				<a class="hover:text-white" href="/privacy">Privacy Policy</a>
+				<a class="hover:text-white" href="/terms">Terms</a>
+				<a class="hover:text-white" href="/cookies">Cookie Policy</a>
+				<a class="hover:text-white" href="/cookies#preferences">Your Privacy Choices / Cookie Settings</a>
+			</nav>
+		</div>
+	</footer>
+}
+
+templ ConsentBanner(cfg Page) {
+	<div class="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] overflow-y-auto border-t border-white/10 bg-ink-950/95 p-4 shadow-glow backdrop-blur" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-copy">
+		<div class="mx-auto flex max-w-6xl flex-col gap-4">
+			<div>
+				<p id="consent-title" class="text-base font-semibold text-white">Cookies and privacy choices</p>
+				<p id="consent-copy" class="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+					We use a strictly necessary preference cookie to remember this choice. Optional analytics stay off unless you allow them.
+					if cfg.GPCEnabled {
+						<span> Your browser sent Global Privacy Control, so analytics stay off.</span>
+					}
+					Read the <a class="text-go-400 underline-offset-4 hover:underline" href="/cookies">Cookie Policy</a>
+					and <a class="text-go-400 underline-offset-4 hover:underline" href="/privacy">Privacy Policy</a>.
+				</p>
+			</div>
+			<div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+				<form method="post" action="/consent" hx-post="/consent" hx-swap="none">
+					<input type="hidden" name="redirect" value={ cfg.ConsentRedirect }/>
+					<button class="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:border-white/40 sm:w-auto" type="submit" name="action" value="accept">Accept all</button>
+				</form>
+				<form method="post" action="/consent" hx-post="/consent" hx-swap="none">
+					<input type="hidden" name="redirect" value={ cfg.ConsentRedirect }/>
+					<button class="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:border-white/40 sm:w-auto" type="submit" name="action" value="reject">Reject non-essential</button>
+				</form>
+				<a class="inline-flex w-full items-center justify-center rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:border-white/40 sm:w-auto" href="/cookies#preferences">Customize</a>
+			</div>
+		</div>
+	</div>
+}
+
+templ ConsentPreferencesForm(cfg Page) {
+	<form method="post" action="/consent" hx-post="/consent" hx-swap="none" class="space-y-4">
+		<input type="hidden" name="redirect" value={ cfg.ConsentRedirect }/>
+		<input type="hidden" name="action" value="save"/>
+		<fieldset class="space-y-3">
+			<legend class="text-sm font-medium text-white">Cookie categories</legend>
+			<label class="flex items-start gap-3 text-sm text-slate-300">
+				<input class="mt-1" type="checkbox" checked disabled/>
+				<span><strong class="text-white">Strictly necessary</strong> — required to remember your privacy choice. Always on.</span>
+			</label>
+			<label class="flex items-start gap-3 text-sm text-slate-300">
+				if cfg.GPCEnabled {
+					<input class="mt-1" type="checkbox" name="analytics" value="1" disabled/>
+					<span><strong class="text-white">Optional analytics</strong> — blocked because Global Privacy Control is on.</span>
+				} else {
+					<input class="mt-1" type="checkbox" name="analytics" value="1" checked?={ cfg.AnalyticsConsent }/>
+					<span><strong class="text-white">Optional analytics</strong> — aggregated usage measurement. Off unless you enable it.</span>
+				}
+			</label>
+		</fieldset>
+		if cfg.GPCEnabled {
+			<p class="text-xs leading-5 text-slate-400">Global Privacy Control (<code>Sec-GPC: 1</code>) is treated as an opt-out of analytics sharing.</p>
+		}
+		<button class="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:border-white/40" type="submit">Save preferences</button>
+	</form>
+}
+
+templ jsonLDScript(raw string) {
+	@templ.Raw("<script type=\"application/ld+json\">" + raw + "</script>")
+}
+
+func analyticsAttr(allowed bool) string {
+	if allowed {
+		return "true"
+	}
+	return "false"
+}
+
+func layoutPad(cfg Page) string {
+	if !cfg.ShowConsentBanner {
+		return "relative pb-8"
+	}
+	return "relative pb-80"
+}
+
+func sectionHref(onLanding bool, id string) string {
+	if onLanding {
+		return "#" + id
+	}
+	return "/#" + id
+}
+
+func checkoutHref(cfg Page, onLanding bool) string {
+	url := cfg.CTAHref()
+	if !onLanding && len(url) > 0 && url[0] == '#' {
+		return "/" + url
+	}
+	return url
+}

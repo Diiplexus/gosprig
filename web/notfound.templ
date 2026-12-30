@@ -1,0 +1,13 @@
+package web
+
+templ NotFound(cfg Page) {
+	@Layout("Page not found — "+cfg.ProductName, "The page you requested does not exist.", cfg) {
+		@SiteHeader(cfg, false)
+		<main class="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-4 text-center">
+			<p class="font-mono text-sm text-go-400">404</p>
+			<h1 class="mt-3 text-4xl font-semibold tracking-tight">This page is not in the mux.</h1>
+			<p class="mt-4 text-slate-300">The route you requested does not exist on { cfg.ProductName }.</p>
+			<a href="/" class="mt-8 rounded-full bg-go-500 px-5 py-2.5 text-sm font-semibold text-ink-950 hover:bg-go-400">Back to landing</a>
+		</main>
+	}
+}
