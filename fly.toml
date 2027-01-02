@@ -16,6 +16,7 @@ primary_region = "fra"
   PRODUCT_NAME = "gosprig"
   PRO_PRICE_EUR = "49"
   LITE_REPO_PUBLIC = "true"
+  # CHECKOUT_URL = "https://..."  # Polar checkout link; uncomment to open sales
 
 [http_service]
   internal_port = 8080

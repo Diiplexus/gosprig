@@ -43,11 +43,11 @@ func TestLandingUsesEnvCopy(t *testing.T) {
 		"https://checkout.example/pro",
 		"help@acme.test",
 		"acme.test",
-		"Get Pro — €49 one-time",
+		"Buy Acme Go Pro, €49 + VAT",
 		"Lite is free and MIT. It runs this landing with Go stdlib, Postgres, templ, and HTMX.",
 		"The Lite source code is not public yet.",
 		"Pro adds auth, Stripe checkout, webhooks, and the customer portal.",
-		"Checkout is handled by the payment provider linked from the Get Pro button",
+		"One-time payment, zip with full source code, commercial license, VAT calculated at checkout by Polar.",
 		"Lite and Pro",
 		"Pro is a separate edition",
 		"Pro features",
@@ -87,7 +87,10 @@ func TestLandingUsesEnvCopy(t *testing.T) {
 		t.Fatal("landing must hide the Lite repo URL while LITE_REPO_PUBLIC is false")
 	}
 	if strings.Contains(body, "Lemon Squeezy") || strings.Contains(body, "merchant of record") {
-		t.Fatal("landing must not name a checkout vendor or merchant of record")
+		t.Fatal("landing must not name a retired checkout vendor")
+	}
+	if strings.Contains(body, "€79") || strings.Contains(body, "full refund") || strings.Contains(body, "within 14 days") {
+		t.Fatal("landing must not promise a future price or a refund period")
 	}
 	if !strings.Contains(body, `"availability":"https://schema.org/InStock"`) {
 		t.Fatal("live checkout JSON-LD should mark the Pro offer InStock")
@@ -216,7 +219,7 @@ func TestDiscoverabilityFiles(t *testing.T) {
 			t.Errorf("sitemap missing %q", want)
 		}
 	}
-	for _, deny := range []string{"/app", "/account", "/login", "/signup"} {
+	for _, deny := range []string{"/app", "/account", "/login", "/signup", "/thanks"} {
 		if strings.Contains(sitemap, "https://acme.test"+deny) {
 			t.Errorf("sitemap should not include %s", deny)
 		}
@@ -233,10 +236,13 @@ func TestDiscoverabilityFiles(t *testing.T) {
 			t.Fatalf("%s content-type = %q", path, ct)
 		}
 		body := rec.Body.String()
-		for _, want := range []string{"Acme Go", "Acme Go: Go SaaS starter kit", "https://acme.test", "https://checkout.example/pro", "€49", "Lite vs Pro", "Lite source: not public yet", webLiteScreens()} {
+		for _, want := range []string{"Acme Go", "Acme Go: Go SaaS starter kit", "https://acme.test", "[Buy Acme Go Pro](https://checkout.example/pro)", "€49 + VAT", "Lite vs Pro", "Lite source: not public yet", webLiteScreens(), "[Home](https://acme.test/)", "[robots.txt](https://acme.test/robots.txt)"} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s missing %q", path, want)
 			}
+		}
+		if !strings.Contains(body, "](https://") && !strings.Contains(body, "](http://") {
+			t.Errorf("%s missing Markdown links", path)
 		}
 		if strings.Contains(body, "cp .env.example .env && make dev") {
 			t.Errorf("%s must not publish Lite setup commands while the repo is private", path)
@@ -335,6 +341,7 @@ func TestLoadConfigDefaults(t *testing.T) {
 	t.Setenv("PUBLIC_URL", "")
 	t.Setenv("HTTP_ADDR", "")
 	t.Setenv("PRO_PRICE_EUR", "")
+	t.Setenv("POLAR_PORTAL_URL", "")
 	t.Setenv("LITE_REPO_PUBLIC", "")
 	t.Setenv("LEGAL_ENTITY_NAME", "")
 	t.Setenv("LEGAL_ADDRESS", "")
@@ -369,6 +376,9 @@ func TestLoadConfigDefaults(t *testing.T) {
 	}
 	if cfg.LiteRepoPublic {
 		t.Fatal("LITE_REPO_PUBLIC should default to false")
+	}
+	if cfg.PolarPortalURL != "https://polar.sh/gosprig/portal" {
+		t.Fatalf("PolarPortalURL = %q", cfg.PolarPortalURL)
 	}
 	if cfg.OGImageURL() != "http://localhost:8080/static/og.png" {
 		t.Fatalf("OGImageURL = %q", cfg.OGImageURL())
@@ -420,8 +430,8 @@ func TestProPriceIdenticalAcrossLandingJSONLDAndLLMs(t *testing.T) {
 
 	oldPrice := regexp.MustCompile(`€49([^0-9]|$)`)
 	for _, body := range []string{landing, llms, llmsFull} {
-		if !strings.Contains(body, "€59") {
-			t.Fatalf("expected configured price €59 in output, got snippet %q", clip(body, 240))
+		if !strings.Contains(body, "€59 + VAT") {
+			t.Fatalf("expected configured price €59 + VAT in output, got snippet %q", clip(body, 240))
 		}
 		if oldPrice.MatchString(body) {
 			t.Fatal("hardcoded €49 leaked after PRO_PRICE_EUR was set to 59")

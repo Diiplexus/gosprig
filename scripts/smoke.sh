@@ -224,8 +224,12 @@ if [[ "$REMOTE" -eq 0 ]]; then
     echo "smoke: landing title missing brand and keyword" >&2
     exit 1
   fi
-  if ! grep -Fq "€${PRO_PRICE_EUR}" <<<"$landing"; then
-    echo "smoke: landing missing configured Pro price" >&2
+  if ! grep -Fq "€${PRO_PRICE_EUR} + VAT" <<<"$landing"; then
+    echo "smoke: landing missing configured Pro price with VAT" >&2
+    exit 1
+  fi
+  if ! grep -Fq "Buy ${PRODUCT_NAME} Pro, €${PRO_PRICE_EUR} + VAT" <<<"$landing"; then
+    echo "smoke: landing missing buy CTA" >&2
     exit 1
   fi
   if ! grep -Fq "\"price\":\"${PRO_PRICE_EUR}\"" <<<"$landing"; then
@@ -362,6 +366,35 @@ if [[ "$REMOTE" -eq 0 ]]; then
     fi
   done
 fi
+if grep -Fq "/thanks" /tmp/gosprig-smoke-sitemap.xml; then
+  echo "smoke: /sitemap.xml must not include /thanks" >&2
+  exit 1
+fi
+
+thanks_headers="$(mktemp -t gosprig-smoke-thanks.XXXXXX)"
+thanks_body="$(smoke_curl -sS -D "$thanks_headers" "$BASE/thanks?checkout_id=smoke-checkout-id")"
+thanks_code="$(awk 'BEGIN{code=0} /^HTTP/{code=$2} END{print code}' "$thanks_headers")"
+rm -f "$thanks_headers"
+if [[ "$thanks_code" != "200" ]]; then
+  echo "smoke: GET /thanks status $thanks_code, want 200" >&2
+  exit 1
+fi
+if ! grep -Fq 'name="robots" content="noindex"' <<<"$thanks_body"; then
+  echo "smoke: GET /thanks missing noindex" >&2
+  exit 1
+fi
+if grep -Fq "smoke-checkout-id" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks echoed checkout_id" >&2
+  exit 1
+fi
+if ! grep -Fq "Thanks for buying" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks missing thank-you copy" >&2
+  exit 1
+fi
+if ! grep -Fq "Polar customer portal" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks missing Polar customer portal link" >&2
+  exit 1
+fi
 
 for path in /llms.txt /llms-full.txt; do
   llms_headers="$(smoke_curl -fsS -D - "$BASE$path" -o /tmp/gosprig-smoke-llms.txt)"
@@ -370,7 +403,7 @@ for path in /llms.txt /llms-full.txt; do
     exit 1
   fi
   if [[ "$REMOTE" -eq 0 ]]; then
-    for want in "$PRODUCT_NAME" "Go SaaS starter kit" "https://smoke.test" "$CHECKOUT_URL" "€${PRO_PRICE_EUR}" "Lite source: not public yet" "Landing, legal pages (/privacy, /terms, /cookies), 404, and healthcheck"; do
+    for want in "$PRODUCT_NAME" "Go SaaS starter kit" "https://smoke.test" "$CHECKOUT_URL" "€${PRO_PRICE_EUR} + VAT" "Lite source: not public yet" "Landing, legal pages (/privacy, /terms, /cookies), 404, and healthcheck" "[Home](https://smoke.test/)"; do
       if ! grep -Fq "$want" /tmp/gosprig-smoke-llms.txt; then
         echo "smoke: $path missing $want" >&2
         exit 1
@@ -378,6 +411,14 @@ for path in /llms.txt /llms-full.txt; do
     done
     if grep -Fq "cp .env.example .env && make dev" /tmp/gosprig-smoke-llms.txt; then
       echo "smoke: $path must not publish Lite setup commands while LITE_REPO_PUBLIC=false" >&2
+      exit 1
+    fi
+    if ! grep -Eq '\[[^]]+\]\(https?://[^)]+\)' /tmp/gosprig-smoke-llms.txt; then
+      echo "smoke: $path missing Markdown links" >&2
+      exit 1
+    fi
+    if grep -Fq "https://github.com/Diiplexus/gosprig" /tmp/gosprig-smoke-llms.txt; then
+      echo "smoke: $path must not link the Lite repository while LITE_REPO_PUBLIC=false" >&2
       exit 1
     fi
   else
@@ -610,4 +651,4 @@ if [[ "$REMOTE" -eq 0 ]]; then
   fi
 fi
 
-echo "smoke: ok (healthz, landing env copy, legal pages with site nav, consent accept/reject, GPC, canonicals, robots/sitemap/llms, styled 404, brand scan, no localhost SEO URLs)"
+echo "smoke: ok (healthz, landing env copy, legal pages with site nav, /thanks, consent accept/reject, GPC, canonicals, robots/sitemap/llms, styled 404, brand scan, no localhost SEO URLs)"

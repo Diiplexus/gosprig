@@ -30,8 +30,9 @@ scripts/smoke.sh   boot the binary and assert health, legal, consent, SEO files
 
 - `PRODUCT_NAME` defaults to `gosprig`. Keep the search phrase **Go SaaS starter kit** next to the brand in the title, H1, README, and `llms.txt`.
 - `PUBLIC_URL` / `DOMAIN` feed canonicals, sitemap, OG, and llms. Local default is `localhost:8080`. The official landing origin is `https://gosprig.dev`.
-- `PRO_PRICE_EUR` defaults to `49` and is the only source for landing, JSON-LD, and llms prices.
-- `CHECKOUT_URL` defaults to empty. Unset or empty shows "Join the Pro waitlist" (`mailto:{SUPPORT_EMAIL}?subject=gosprig%20Pro%20waitlist`). Set a real checkout URL to restore Get Pro.
+- `PRO_PRICE_EUR` defaults to `49` and is the only source for landing, JSON-LD, and llms prices. Public price labels use `€49 + VAT`.
+- `CHECKOUT_URL` defaults to empty. Unset or empty shows "Join the Pro waitlist" (`mailto:{SUPPORT_EMAIL}?subject=gosprig%20Pro%20waitlist`). Set a Polar checkout URL to show the buy button.
+- `POLAR_PORTAL_URL` defaults to `https://polar.sh/gosprig/portal` and is linked from `/thanks`.
 - `SUPPORT_EMAIL` defaults to `hello@gosprig.dev`.
 - `LITE_REPO_PUBLIC` defaults to `false` in code. `fly.toml` sets it to `true` so the official landing keeps GitHub links after `fly deploy --ha=false`.
 - Kit users must replace `fly.toml` `app`, domain, product env, and `LITE_REPO_PUBLIC` before `fly deploy --ha=false`. The checked-in Fly config is the official landing config.
@@ -47,7 +48,7 @@ go build ./cmd/server
 make smoke
 ```
 
-`make smoke` builds the server, starts it on a free port, and checks `/healthz`, landing copy, legal pages (including the site header and a link back to `/`), consent, GPC, canonical URLs, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, favicon, static caching, and the styled 404. Set `SMOKE_BASE_URL` to run the same checks against an already running origin. Remote smoke fails if a canonical, sitemap, Open Graph, or llms URL contains `localhost`. If `SMOKE_BASE_URL` is a non-canonical public host, smoke asserts the 301 to `PUBLIC_URL` and then reads pages from the canonical origin. If `SMOKE_BASE_URL` is loopback and the process redirects to a public `PUBLIC_URL`, smoke keeps talking to the local process with `Host` set to the canonical host.
+`make smoke` builds the server, starts it on a free port, and checks `/healthz`, landing copy, legal pages (including the site header and a link back to `/`), `/thanks`, consent, GPC, canonical URLs, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, favicon, static caching, and the styled 404. Set `SMOKE_BASE_URL` to run the same checks against an already running origin. Remote smoke fails if a canonical, sitemap, Open Graph, or llms URL contains `localhost`. If `SMOKE_BASE_URL` is a non-canonical public host, smoke asserts the 301 to `PUBLIC_URL` and then reads pages from the canonical origin. If `SMOKE_BASE_URL` is loopback and the process redirects to a public `PUBLIC_URL`, smoke keeps talking to the local process with `Host` set to the canonical host.
 
 ## Lite and Pro
 
@@ -60,7 +61,7 @@ make smoke
 Public files served by the app:
 
 - `/robots.txt` — allows major crawlers and AI user-agents; points at the sitemap
-- `/sitemap.xml` — public indexable routes only
-- `/llms.txt` and `/llms-full.txt` — machine-readable product summary
+- `/sitemap.xml` — public indexable routes only (`/thanks` is omitted)
+- `/llms.txt` and `/llms-full.txt` — machine-readable product summary with Markdown links
 
-Canonical URLs use the clean path (no `?saved=1` or `?consent=customize`). 404 responses send `noindex` and omit `<link rel="canonical">`.
+Canonical URLs use the clean path (no `?saved=1` or `?consent=customize`). 404 and `/thanks` responses send `noindex` and omit `<link rel="canonical">`. `/thanks` is the Polar Success URL and does not echo `checkout_id`.

@@ -34,7 +34,22 @@ curl -fsS https://gosprig.dev/healthz
 curl -fsS -H "Host: gosprig.fly.dev" https://gosprig.dev/healthz
 ```
 
-`fly.toml` sets `HTTP_ADDR`, `PUBLIC_URL`, `DOMAIN`, `PRODUCT_NAME`, `PRO_PRICE_EUR`, and `LITE_REPO_PUBLIC=true`. Leave `CHECKOUT_URL` unset until a checkout provider is chosen; the landing then shows the Pro waitlist. `SUPPORT_EMAIL` and `LEGAL_*` are optional and default in the app (`SUPPORT_EMAIL` defaults to `hello@gosprig.dev`). No secret is required for this landing-only deploy.
+`fly.toml` sets `HTTP_ADDR`, `PUBLIC_URL`, `DOMAIN`, `PRODUCT_NAME`, `PRO_PRICE_EUR`, and `LITE_REPO_PUBLIC=true`. Leave `CHECKOUT_URL` unset until the Polar checkout link is ready; the landing then shows the Pro waitlist. `SUPPORT_EMAIL`, `POLAR_PORTAL_URL`, and `LEGAL_*` are optional and default in the app (`SUPPORT_EMAIL` defaults to `hello@gosprig.dev`, `POLAR_PORTAL_URL` defaults to `https://polar.sh/gosprig/portal`). No secret is required for this landing-only deploy.
+
+### Open Pro sales
+
+1. In Polar, set the checkout Success URL to `https://gosprig.dev/thanks?checkout_id={CHECKOUT_ID}`.
+2. Put the Polar checkout link in `fly.toml` under `[env]`:
+
+```toml
+CHECKOUT_URL = "https://..."
+```
+
+   The checked-in file keeps that line commented so a plain deploy does not open sales by accident.
+3. Deploy with `fly deploy --ha=false`.
+4. Confirm the landing buy button points at the Polar checkout URL, `/thanks` returns 200 with `noindex`, and `/sitemap.xml` does not list `/thanks`.
+
+Unset `CHECKOUT_URL` (or comment it out again) and redeploy to return the landing to the Pro waitlist.
 
 Managed Postgres is optional later. Attach it only when a feature needs a database, then set `DATABASE_URL` as a Fly secret.
 
@@ -114,9 +129,10 @@ Set these in `.env` **before** `docker compose -f docker-compose.prod.yml up`. T
 | `PRODUCT_NAME` | `gosprig` | Shown on the landing page, 404, and page titles |
 | `DOMAIN` | `gosprig.dev` | Public hostname. **No** `https://` prefix and **no** port. Caddy uses this for Let's Encrypt |
 | `PUBLIC_URL` | `https://gosprig.dev` | Canonicals, sitemap, OG, and llms. Falls back to `DOMAIN` when unset. Compose also defaults this to `https://gosprig.dev` if the variable is missing |
-| `CHECKOUT_URL` | leave empty until checkout is chosen | Empty shows "Join the Pro waitlist". Set a real checkout URL to restore Get Pro |
+| `CHECKOUT_URL` | leave empty until the Polar checkout link is ready | Empty shows "Join the Pro waitlist". Set the Polar checkout URL to show the buy button |
+| `POLAR_PORTAL_URL` | `https://polar.sh/gosprig/portal` | Customer portal linked from `/thanks`. Code default if unset |
 | `SUPPORT_EMAIL` | `hello@gosprig.dev` | Footer and `mailto:` links. Code default if unset. Set the address you actually monitor |
-| `PRO_PRICE_EUR` | `49` | Landing, JSON-LD offers, and llms price |
+| `PRO_PRICE_EUR` | `49` | Landing, JSON-LD offers, and llms price, shown as €49 + VAT |
 | `LITE_REPO_PUBLIC` | `true` | Shows `https://github.com/Diiplexus/gosprig` on the landing, llms files, and JSON-LD. Code default is `false`. Kit users should leave this `false` unless they want that official GitHub URL, or they should change the hardcoded URL first |
 | `LEGAL_ENTITY_NAME` | your legal name | Controller / contracting party on `/privacy`, `/terms`, and `/cookies` |
 | `LEGAL_ADDRESS` | your postal address | Shown on the legal pages |

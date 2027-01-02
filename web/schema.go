@@ -49,7 +49,7 @@ func LandingJSONLD(p Page) string {
 			"priceCurrency": "EUR",
 			"availability":  "https://schema.org/InStock",
 			"url":           checkout,
-			"description":   "One-time " + p.PriceLabel() + " license: auth, Stripe billing, mail, and lifetime updates.",
+			"description":   "One-time " + p.PriceLabel() + " license: auth, Stripe billing, mail, and lifetime updates. VAT is calculated at checkout.",
 		})
 	}
 
