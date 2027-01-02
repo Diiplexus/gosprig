@@ -21,6 +21,12 @@ func TestUmamiDisabledByDefault(t *testing.T) {
 	if strings.Contains(body, "cloud.umami.is") || strings.Contains(body, "data-website-id") {
 		t.Fatal("landing must not load Umami when UMAMI_WEBSITE_ID is unset")
 	}
+	if !strings.Contains(body, "Optional analytics stay off unless you allow them.") {
+		t.Fatal("kit banner must keep the consent-gated analytics sentence when Umami is unset")
+	}
+	if strings.Contains(body, "Cookieless, aggregated statistics (Umami)") {
+		t.Fatal("kit banner must not mention Umami when UMAMI_WEBSITE_ID is unset")
+	}
 	if rec.Header().Get("Content-Security-Policy") != "" {
 		t.Fatalf("CSP changed without UMAMI_WEBSITE_ID: %q", rec.Header().Get("Content-Security-Policy"))
 	}
@@ -56,6 +62,18 @@ func TestUmamiScriptAndCSPWhenConfigured(t *testing.T) {
 	if !strings.Contains(body, wantScript) {
 		t.Fatal("landing missing Umami script with data-do-not-track")
 	}
+	for _, want := range []string{
+		"The site sets no analytics cookies.",
+		"Cookieless, aggregated statistics (Umami) run unless Global Privacy Control or Do Not Track is on.",
+		"This choice covers optional cookies.",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Umami banner missing %q", want)
+		}
+	}
+	if strings.Contains(body, "Optional analytics stay off unless you allow them.") {
+		t.Fatal("Umami banner must not say optional analytics stay off until allowed")
+	}
 	csp := rec.Header().Get("Content-Security-Policy")
 	for _, want := range []string{"https://cloud.umami.is", "https://gateway.umami.is", "script-src", "connect-src"} {
 		if !strings.Contains(csp, want) {
@@ -73,6 +91,20 @@ func TestUmamiScriptAndCSPWhenConfigured(t *testing.T) {
 				t.Errorf("%s missing %q", path, want)
 			}
 		}
+		if strings.Contains(page, "Optional analytics stay off unless you allow them.") {
+			t.Errorf("%s still says optional analytics stay off until allowed", path)
+		}
+	}
+
+	req = httptest.NewRequest(http.MethodGet, "/cookies", nil)
+	rec = httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, req)
+	cookies := rec.Body.String()
+	if !strings.Contains(cookies, "This choice covers optional cookies.") {
+		t.Fatal("/cookies preferences must say the banner choice covers optional cookies")
+	}
+	if strings.Contains(cookies, "Off unless you enable it.") {
+		t.Fatal("/cookies must not say analytics stay off unless enabled when Umami is on")
 	}
 }
 

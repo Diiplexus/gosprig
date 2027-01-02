@@ -265,7 +265,11 @@ templ Cookies(cfg Page) {
 
 			if cfg.GPCEnabled {
 				<p class="rounded-lg border border-go-500/30 bg-go-500/10 px-3 py-2 text-sm text-slate-200">
-					Global Privacy Control is on for this browser. Optional analytics are treated as opted out.
+					if cfg.UmamiEnabled() {
+						Global Privacy Control is on for this browser. Cookieless Umami statistics stay off, and optional cookies stay off.
+					} else {
+						Global Privacy Control is on for this browser. Optional analytics are treated as opted out.
+					}
 				</p>
 			}
 
@@ -275,7 +279,11 @@ templ Cookies(cfg Page) {
 				<p class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">Preferences saved.</p>
 			}
 			if cfg.GPCEnabled {
-				<p class="text-sm text-slate-300">Accepting all cookies still leaves analytics off while Global Privacy Control is on.</p>
+				if cfg.UmamiEnabled() {
+					<p class="text-sm text-slate-300">Accepting optional cookies still leaves cookieless Umami statistics off while Global Privacy Control is on.</p>
+				} else {
+					<p class="text-sm text-slate-300">Accepting all cookies still leaves analytics off while Global Privacy Control is on.</p>
+				}
 			}
 			<div class="card mt-4 p-6">
 				@ConsentPreferencesForm(cfg)

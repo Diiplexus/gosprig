@@ -702,6 +702,18 @@ if [[ "$REMOTE" -eq 0 ]]; then
     exit 1
   fi
   umami_landing="$(curl -fsS "$UMAMI_BASE/")"
+  if ! grep -Fq "The site sets no analytics cookies." <<<"$umami_landing"; then
+    echo "smoke: Umami banner missing no-analytics-cookies sentence" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  if grep -Fq "Optional analytics stay off unless you allow them." <<<"$umami_landing"; then
+    echo "smoke: Umami banner still says optional analytics stay off until allowed" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
   if ! grep -Fq "https://cloud.umami.is/script.js" <<<"$umami_landing"; then
     echo "smoke: Umami landing missing cloud.umami.is script" >&2
     kill -TERM "$UMAMI_PID" 2>/dev/null || true

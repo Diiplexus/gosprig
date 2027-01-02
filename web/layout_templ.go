@@ -645,9 +645,20 @@ func ConsentBanner(cfg Page) templ.Component {
 			templ_7745c5c3_Var43 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<div class=\"fixed inset-x-0 bottom-0 z-40 max-h-[70vh] overflow-y-auto border-t border-white/10 bg-ink-950/95 p-4 shadow-glow backdrop-blur\" role=\"dialog\" aria-labelledby=\"consent-title\" aria-describedby=\"consent-copy\"><div class=\"mx-auto flex max-w-6xl flex-col gap-4\"><div><p id=\"consent-title\" class=\"text-base font-semibold text-white\">Cookies and privacy choices</p><p id=\"consent-copy\" class=\"mt-2 max-w-3xl text-sm leading-6 text-slate-300\">We use a strictly necessary preference cookie to remember this choice. Optional analytics stay off unless you allow them. ")
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<div class=\"fixed inset-x-0 bottom-0 z-40 max-h-[70vh] overflow-y-auto border-t border-white/10 bg-ink-950/95 p-4 shadow-glow backdrop-blur\" role=\"dialog\" aria-labelledby=\"consent-title\" aria-describedby=\"consent-copy\"><div class=\"mx-auto flex max-w-6xl flex-col gap-4\"><div><p id=\"consent-title\" class=\"text-base font-semibold text-white\">Cookies and privacy choices</p><p id=\"consent-copy\" class=\"mt-2 max-w-3xl text-sm leading-6 text-slate-300\">We use a strictly necessary preference cookie to remember this choice. ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
+		}
+		if cfg.UmamiEnabled() {
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("The site sets no analytics cookies. Cookieless, aggregated statistics (Umami) run unless Global Privacy Control or Do Not Track is on. This choice covers optional cookies. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("Optional analytics stay off unless you allow them. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 		}
 		if cfg.GPCEnabled {
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<span>Your browser sent Global Privacy Control, so analytics stay off.</span> ")
@@ -662,7 +673,7 @@ func ConsentBanner(cfg Page) templ.Component {
 		var templ_7745c5c3_Var44 string
 		templ_7745c5c3_Var44, templ_7745c5c3_Err = templ.JoinStringErrs(cfg.ConsentRedirect)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/layout.templ`, Line: 127, Col: 69}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/layout.templ`, Line: 132, Col: 69}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var44))
 		if templ_7745c5c3_Err != nil {
@@ -675,7 +686,7 @@ func ConsentBanner(cfg Page) templ.Component {
 		var templ_7745c5c3_Var45 string
 		templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(cfg.ConsentRedirect)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/layout.templ`, Line: 131, Col: 69}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/layout.templ`, Line: 136, Col: 69}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 		if templ_7745c5c3_Err != nil {
@@ -717,7 +728,7 @@ func ConsentPreferencesForm(cfg Page) templ.Component {
 		var templ_7745c5c3_Var47 string
 		templ_7745c5c3_Var47, templ_7745c5c3_Err = templ.JoinStringErrs(cfg.ConsentRedirect)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/layout.templ`, Line: 142, Col: 66}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/layout.templ`, Line: 147, Col: 66}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var47))
 		if templ_7745c5c3_Err != nil {
@@ -743,9 +754,20 @@ func ConsentPreferencesForm(cfg Page) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("> <span><strong class=\"text-white\">Optional analytics</strong> — aggregated usage measurement. Off unless you enable it.</span>")
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
+			}
+			if cfg.UmamiEnabled() {
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<span><strong class=\"text-white\">Optional cookies</strong> — this choice covers optional cookies. Cookieless, aggregated statistics (Umami) run unless Global Privacy Control or Do Not Track is on.</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<span><strong class=\"text-white\">Optional analytics</strong> — aggregated usage measurement. Off unless you enable it.</span>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("</label></fieldset>")
