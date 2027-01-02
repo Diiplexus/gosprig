@@ -145,15 +145,16 @@ templ Landing(cfg Page) {
 				<div class="card mt-8 max-w-2xl p-8">
 					<p class="text-4xl font-semibold">{ cfg.PriceOneTime() }</p>
 					if cfg.CheckoutLive() {
-						<p class="mt-2 text-slate-300">(launch price, then €79). No subscription. Unlimited projects. Lifetime updates.</p>
-						<p class="mt-4 text-sm leading-6 text-slate-300">Checkout is handled by the payment provider linked from the Get Pro button. Delivery details are shown after payment.</p>
-						<p class="mt-3 text-sm leading-6 text-slate-300">The code you get uses <strong>Stripe</strong>, so you charge your own customers with your own Stripe account.</p>
-						<p class="mt-3 text-sm leading-6 text-slate-300"><strong>Guarantee:</strong> If it doesn't run following the README within 14 days, email <a class="text-go-400 hover:underline" href={ templ.SafeURL("mailto:" + cfg.SupportEmail) }>{ cfg.SupportEmail }</a> for a full refund.</p>
+						<p class="mt-2 text-slate-300">No subscription. Unlimited projects. Lifetime updates.</p>
+						<p class="mt-4 text-sm leading-6 text-slate-300">The code you get uses <strong>Stripe</strong>, so you charge your own customers with your own Stripe account.</p>
 					} else {
-						<p class="mt-2 text-slate-300">Pro is not on sale yet. { cfg.PriceLabel() } is the planned launch price.</p>
+						<p class="mt-2 text-slate-300">Pro is not on sale yet.</p>
 						<p class="mt-4 text-sm leading-6 text-slate-300">Join the Pro waitlist and we will email you when checkout opens. Lite stays free under the MIT license.</p>
 					}
 					<a href={ templ.SafeURL(cfg.CTAHref()) } class="mt-6 inline-flex rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.PricingCTALabel() }</a>
+					if cfg.CheckoutLive() {
+						<p class="mt-3 text-sm leading-6 text-slate-400">{ cfg.BuyNote() }</p>
+					}
 				</div>
 			</section>
 			<section id="faq" class="border-y border-white/10 bg-ink-900/50">

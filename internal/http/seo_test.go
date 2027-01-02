@@ -28,7 +28,7 @@ func TestLiteRepoPublicModesAcrossSurfaces(t *testing.T) {
 			name:         "private repo waitlist",
 			litePublic:   false,
 			checkout:     "",
-			wantLanding:  []string{"The Lite source code is not public yet.", "No. The Lite source code is not public yet.", "planned as a one-time €49 license"},
+			wantLanding:  []string{"The Lite source code is not public yet.", "No. The Lite source code is not public yet.", "one-time €49 + VAT license and is not on sale yet"},
 			denyLanding:  []string{repo, "Clone Lite", "git clone", "GitHub Issues", "Yes — Lite", `"name":"Lite"`, `"price":"0"`},
 			wantJSONLite: false,
 			wantJSONPro:  false,
@@ -41,7 +41,7 @@ func TestLiteRepoPublicModesAcrossSurfaces(t *testing.T) {
 			name:         "private repo checkout live",
 			litePublic:   false,
 			checkout:     "https://checkout.example/pro",
-			wantLanding:  []string{"The Lite source code is not public yet.", "Pro is a one-time €49 license", "Get Pro"},
+			wantLanding:  []string{"The Lite source code is not public yet.", "Pro is a one-time €49 + VAT license", "Buy Acme Go Pro, €49 + VAT"},
 			denyLanding:  []string{repo, "Clone Lite", "git clone", `"name":"Lite"`},
 			wantJSONLite: false,
 			wantJSONPro:  true,
@@ -178,6 +178,49 @@ func TestLiteRepoPublicModesAcrossSurfaces(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCheckoutJSONLDDeclaresVATExcluded(t *testing.T) {
+	cfg := Config{
+		ProductName:  "Acme Go",
+		CheckoutURL:  "https://checkout.example/pro",
+		SupportEmail: "help@acme.test",
+		Domain:       "acme.test",
+		HTTPAddr:     ":0",
+		ProPriceEUR:  49,
+	}
+	srv := New(cfg, nil)
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rec := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	body := rec.Body.String()
+	if !strings.Contains(body, `"valueAddedTaxIncluded":false`) {
+		t.Fatal("checkout JSON-LD missing valueAddedTaxIncluded=false")
+	}
+	jsonLD := extractJSONLD(t, body)
+	var payload map[string]any
+	if err := json.Unmarshal([]byte(jsonLD), &payload); err != nil {
+		t.Fatalf("JSON-LD parse: %v", err)
+	}
+	graph, _ := payload["@graph"].([]any)
+	app, _ := graph[0].(map[string]any)
+	offer, ok := findOffer(app, "Pro")
+	if !ok {
+		t.Fatal("missing Pro offer")
+	}
+	spec, _ := offer["priceSpecification"].(map[string]any)
+	if spec["@type"] != "UnitPriceSpecification" {
+		t.Fatalf("priceSpecification type = %#v", spec["@type"])
+	}
+	if spec["price"] != "49" || spec["priceCurrency"] != "EUR" {
+		t.Fatalf("priceSpecification = %#v", spec)
+	}
+	if spec["valueAddedTaxIncluded"] != false {
+		t.Fatalf("valueAddedTaxIncluded = %#v, want false", spec["valueAddedTaxIncluded"])
 	}
 }
 

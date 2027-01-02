@@ -16,19 +16,40 @@ const (
 	OGImageType        = "image/png"
 	DefaultProPriceEUR = 49
 	KeywordPhrase      = "Go SaaS starter kit"
+	DefaultPolarPortal = "https://polar.sh/gosprig/portal"
 
 	// LiteScreens is the Lite surface list used on the landing page, README, and llms files.
 	LiteScreens = "Landing, legal pages (/privacy, /terms, /cookies), 404, and healthcheck"
 )
 
+// LiteVsProRow is one comparison row shared by llms.txt and the README table.
+type LiteVsProRow struct {
+	Feature string
+	Lite    string
+	Pro     string
+}
+
+// LiteVsProRows is the Lite vs Pro table used in llms.txt, llms-full.txt, and the README.
+func LiteVsProRows() []LiteVsProRow {
+	return []LiteVsProRow{
+		{Feature: "Screens", Lite: LiteScreens, Pro: "Landing, login/signup, pricing, `/app`, account/billing"},
+		{Feature: "Go stdlib net/http, templ/HTMX, Tailwind standalone, Postgres", Lite: "yes", Pro: "yes"},
+		{Feature: "Auth, sessions, Stripe Checkout/webhooks/portal, Mailer/Resend", Lite: "no", Pro: "yes"},
+		{Feature: "Optional Plausible/Umami", Lite: "no", Pro: "yes, gated by cookie consent"},
+		{Feature: "Lifetime updates", Lite: "no", Pro: "yes"},
+	}
+}
+
 // Page is the view-model shared by public templates.
 type Page struct {
-	ProductName  string
-	CheckoutURL  string
-	SupportEmail string
-	Domain       string
-	PublicURL    string
-	ProPriceEUR  int
+	ProductName    string
+	CheckoutURL    string
+	SupportEmail   string
+	Domain         string
+	PublicURL      string
+	ProPriceEUR    int
+	PolarPortalURL string
+	UmamiWebsiteID string
 
 	LegalEntityName    string
 	LegalAddress       string
@@ -95,14 +116,14 @@ func (p Page) PriceAmount() string {
 	return fmt.Sprintf("%d", p.PriceEUR())
 }
 
-// PriceLabel is the euro amount, e.g. €49.
+// PriceLabel is the consumer-facing Pro price, e.g. €49 + VAT.
 func (p Page) PriceLabel() string {
-	return fmt.Sprintf("€%d", p.PriceEUR())
+	return fmt.Sprintf("€%d + VAT", p.PriceEUR())
 }
 
-// PriceOneTime is the short offer label, e.g. €49 one-time.
+// PriceOneTime is the short offer label, e.g. €49 + VAT.
 func (p Page) PriceOneTime() string {
-	return p.PriceLabel() + " one-time"
+	return p.PriceLabel()
 }
 
 // LandingTitle is the homepage document title.
@@ -116,7 +137,7 @@ func (p Page) LandingDescription() string {
 	if p.CheckoutLive() {
 		return base + "; Pro is a one-time " + p.PriceLabel() + " license."
 	}
-	return base + ". Pro is planned as a one-time " + p.PriceLabel() + " license and is not on sale yet."
+	return base + ". Pro is a one-time " + p.PriceLabel() + " license and is not on sale yet."
 }
 
 // HeroSubtitle is the landing hero copy. Lite features stay distinct from Pro.
@@ -189,7 +210,7 @@ func (p Page) WaitlistMailto() string {
 	return "mailto:" + p.SupportEmail + "?subject=gosprig%20Pro%20waitlist"
 }
 
-// CTAHref is the Get Pro destination, or the waitlist mailto when checkout is unset.
+// CTAHref is the Pro checkout destination, or the waitlist mailto when checkout is unset.
 func (p Page) CTAHref() string {
 	if p.CheckoutLive() {
 		return p.CheckoutURL
@@ -197,10 +218,20 @@ func (p Page) CTAHref() string {
 	return p.WaitlistMailto()
 }
 
+// BuyCTALabel is the live-checkout buy button text.
+func (p Page) BuyCTALabel() string {
+	return "Buy " + p.ProductName + " Pro, " + p.PriceLabel()
+}
+
+// BuyNote is the short line under the live-checkout buy button.
+func (p Page) BuyNote() string {
+	return "One-time payment, zip with full source code, commercial license, VAT calculated at checkout by Polar."
+}
+
 // HeaderCTALabel is the header buy or waitlist label.
 func (p Page) HeaderCTALabel() string {
 	if p.CheckoutLive() {
-		return "Get Pro — " + p.PriceLabel()
+		return p.BuyCTALabel()
 	}
 	return "Join the Pro waitlist"
 }
@@ -208,7 +239,7 @@ func (p Page) HeaderCTALabel() string {
 // HeroCTALabel is the hero buy or waitlist label.
 func (p Page) HeroCTALabel() string {
 	if p.CheckoutLive() {
-		return "Get Pro — " + p.PriceOneTime()
+		return p.BuyCTALabel()
 	}
 	return "Join the Pro waitlist"
 }
@@ -216,7 +247,7 @@ func (p Page) HeroCTALabel() string {
 // PricingCTALabel is the pricing-card buy or waitlist label.
 func (p Page) PricingCTALabel() string {
 	if p.CheckoutLive() {
-		return "Get Pro — " + p.PriceOneTime()
+		return p.BuyCTALabel()
 	}
 	return "Join the Pro waitlist"
 }
@@ -224,9 +255,27 @@ func (p Page) PricingCTALabel() string {
 // FinalCTALabel is the closing buy or waitlist label.
 func (p Page) FinalCTALabel() string {
 	if p.CheckoutLive() {
-		return "Get Pro — " + p.PriceLabel()
+		return p.BuyCTALabel()
 	}
 	return "Join the Pro waitlist"
+}
+
+// ResolvedPolarPortalURL returns the Polar customer portal URL.
+func (p Page) ResolvedPolarPortalURL() string {
+	if strings.TrimSpace(p.PolarPortalURL) != "" {
+		return p.PolarPortalURL
+	}
+	return DefaultPolarPortal
+}
+
+// UmamiEnabled reports whether a Umami Cloud website ID is configured.
+func (p Page) UmamiEnabled() bool {
+	return strings.TrimSpace(p.UmamiWebsiteID) != ""
+}
+
+// ShowUmamiScript reports whether the cookieless Umami snippet should render.
+func (p Page) ShowUmamiScript() bool {
+	return p.UmamiEnabled() && !p.GPCEnabled
 }
 
 // LiteRepoHref is the Lite repository URL.

@@ -17,6 +17,16 @@ The `/privacy`, `/terms`, and `/cookies` pages are customizable starting templat
 
 Lite does not include authentication, Stripe billing, transactional mail, a protected `/app`, OAuth, 2FA, RBAC, multi-tenancy, or an admin panel. Auth, billing, and mail belong to the separate Pro edition.
 
+## Lite vs Pro
+
+| | Lite (free, MIT) | Pro (€49 + VAT) |
+|---|---|---|
+| Screens | Landing, legal pages (/privacy, /terms, /cookies), 404, and healthcheck | Landing, login/signup, pricing, `/app`, account/billing |
+| Go stdlib net/http, templ/HTMX, Tailwind standalone, Postgres | yes | yes |
+| Auth, sessions, Stripe Checkout/webhooks/portal, Mailer/Resend | no | yes |
+| Optional Plausible/Umami | no | yes, gated by cookie consent |
+| Lifetime updates | no | yes |
+
 ## Requirements
 
 - Go 1.22+
@@ -54,7 +64,7 @@ go build ./cmd/server
 make smoke
 ```
 
-`make smoke` builds the server, starts it on a free port, and checks `/healthz`, landing copy, legal pages, consent, Global Privacy Control, canonical URLs, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, favicon, and the styled 404.
+`make smoke` builds the server, starts it on a free port, and checks `/healthz`, landing copy, legal pages, `/thanks`, consent, Global Privacy Control, canonical URLs, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, favicon, and the styled 404.
 
 ## Deploy
 
@@ -76,9 +86,10 @@ This repository ships with the gosprig defaults used by the official landing. If
 | Legal entity, address, jurisdiction | `gosprig`, empty address, `Italy (EU)` | `LEGAL_*` |
 | Lite GitHub URL | `https://github.com/Diiplexus/gosprig` | hardcoded in `web/page.go` and `internal/http/config.go` |
 | GitHub links on the landing | `true` in `fly.toml`; code default `false` | `LITE_REPO_PUBLIC` |
+| Umami Cloud website ID | official public ID in `fly.toml`; code and `.env.example` default empty | `UMAMI_WEBSITE_ID` |
 | Go module path | `github.com/Diiplexus/gosprig` | `go.mod` and Go imports |
 
-`fly.toml` keeps `app = "gosprig"`, the `gosprig.dev` env, and `LITE_REPO_PUBLIC=true` so the live landing can still be deployed with `fly deploy --ha=false` and keep the GitHub links. Kit users must edit `fly.toml` before running that command, or Fly will target the official app name and domain.
+`fly.toml` keeps `app = "gosprig"`, the `gosprig.dev` env, `LITE_REPO_PUBLIC=true`, and the official Umami Cloud website ID so the live landing can still be deployed with `fly deploy --ha=false` and keep the GitHub links and cookieless statistics. Kit users must edit `fly.toml` before running that command, or Fly will target the official app name, domain, and Umami website. Change or remove `UMAMI_WEBSITE_ID` the same way as the other gosprig.dev defaults.
 
 `docker-compose.prod.yml` falls back to `PUBLIC_URL=https://gosprig.dev` when that variable is unset. Set `PUBLIC_URL` and `DOMAIN` in `.env` before a Compose deploy.
 
@@ -98,7 +109,7 @@ THIRD_PARTY.md     bundled asset and dependency notices
 
 ## Pro
 
-Pro is a separate edition. It is not part of this repository. Pro is not on sale yet. Join the waitlist from [https://gosprig.dev/#pricing](https://gosprig.dev/#pricing). The planned launch price is €49 one-time.
+Pro is a separate edition. It is not part of this repository. The Pro price is €49 + VAT. When `CHECKOUT_URL` is unset, the landing shows the Pro waitlist at [https://gosprig.dev/#pricing](https://gosprig.dev/#pricing). Set `CHECKOUT_URL` to a Polar checkout link to open sales. After payment, buyers land on `/thanks` and download the Pro zip from the Polar customer portal.
 
 ## License
 

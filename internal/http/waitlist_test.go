@@ -37,11 +37,11 @@ func TestWaitlistModeLanding(t *testing.T) {
 		"Join the Pro waitlist",
 		mailto,
 		"Pro is not on sale yet",
-		"€59 is the planned launch price",
+		"€59 + VAT",
 		"Can I buy Pro today?",
 		"Lite is free and MIT. It runs this landing with Go stdlib, Postgres, templ, and HTMX.",
 		"Pro will add auth, Stripe checkout, webhooks, and the customer portal.",
-		"planned as a one-time €59 license and is not on sale yet",
+		"one-time €59 + VAT license and is not on sale yet",
 		"The Lite source code is not public yet.",
 		"No. The Lite source code is not public yet.",
 		"Pro features",
@@ -52,9 +52,12 @@ func TestWaitlistModeLanding(t *testing.T) {
 	}
 	for _, deny := range []string{
 		"Get Pro",
+		"Buy Acme Go Pro",
 		"Lemon Squeezy",
 		"merchant of record",
 		"full refund",
+		"€79",
+		"planned launch price",
 		"Delivery is automatic",
 		"Delivery details are shown after payment",
 		`"name":"Pro"`,
@@ -75,8 +78,8 @@ func TestWaitlistModeLanding(t *testing.T) {
 	if strings.Contains(body, `"name":"Pro"`) {
 		t.Fatal("waitlist landing must not present a Pro offer")
 	}
-	if strings.Contains(body, "Pro is a one-time €59 license") {
-		t.Fatal("waitlist description must use planned-price wording")
+	if strings.Contains(body, "Buy Acme Go Pro") {
+		t.Fatal("waitlist landing must not show the buy button")
 	}
 }
 
@@ -95,8 +98,8 @@ func TestWaitlistModeLegalAndLLMs(t *testing.T) {
 		if !strings.Contains(body, mailto) {
 			t.Errorf("%s missing waitlist mailto", path)
 		}
-		if strings.Contains(body, "Get Pro") {
-			t.Errorf("%s still shows Get Pro in waitlist mode", path)
+		if strings.Contains(body, "Get Pro") || strings.Contains(body, "Buy Acme Go Pro") {
+			t.Errorf("%s still shows a buy CTA in waitlist mode", path)
 		}
 		if strings.Contains(body, "Lemon Squeezy") || strings.Contains(body, "merchant of record") {
 			t.Errorf("%s names a checkout vendor", path)
@@ -111,13 +114,16 @@ func TestWaitlistModeLegalAndLLMs(t *testing.T) {
 		rec := httptest.NewRecorder()
 		srv.Handler().ServeHTTP(rec, req)
 		body := rec.Body.String()
-		for _, want := range []string{"Pro is not on sale yet", mailto, "€59", "planned launch price", "planned as a one-time €59 license", "Lite source: not public yet"} {
+		for _, want := range []string{"Pro is not on sale yet", mailto, "€59 + VAT", "Lite source: not public yet", "[Home](https://acme.test/)"} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s missing %q", path, want)
 			}
 		}
-		if strings.Contains(body, "Checkout URL:") {
+		if strings.Contains(body, "## Checkout") || strings.Contains(body, "https://checkout.example/pro") {
 			t.Errorf("%s still advertises a checkout URL in waitlist mode", path)
+		}
+		if strings.Contains(body, "planned launch price") || strings.Contains(body, "€79") {
+			t.Errorf("%s still promises a future price", path)
 		}
 		if strings.Contains(body, "Lemon Squeezy") || strings.Contains(body, "merchant of record") {
 			t.Errorf("%s names a checkout vendor", path)
@@ -140,15 +146,13 @@ func TestCheckoutLiveModeCopy(t *testing.T) {
 	srv.Handler().ServeHTTP(rec, req)
 	body := rec.Body.String()
 	for _, want := range []string{
-		"Get Pro — €59 one-time",
-		"Get Pro — €59",
+		"Buy Acme Go Pro, €59 + VAT",
 		"https://checkout.example/pro",
-		"Checkout is handled by the payment provider linked from the Get Pro button",
-		"full refund",
+		"One-time payment, zip with full source code, commercial license, VAT calculated at checkout by Polar.",
 		"How does Pro checkout work?",
 		"Lite is free and MIT. It runs this landing with Go stdlib, Postgres, templ, and HTMX.",
 		"Pro adds auth, Stripe checkout, webhooks, and the customer portal.",
-		"Pro is a one-time €59 license",
+		"Pro is a one-time €59 + VAT license",
 		`"name":"Pro"`,
 		`"price":"59"`,
 		`"availability":"https://schema.org/InStock"`,
@@ -158,13 +162,16 @@ func TestCheckoutLiveModeCopy(t *testing.T) {
 		}
 	}
 	if strings.Contains(body, "Join the Pro waitlist") {
-		t.Fatal("live checkout should restore Get Pro CTAs")
+		t.Fatal("live checkout should show the buy button")
 	}
 	if strings.Contains(body, "Pro is not on sale yet") {
 		t.Fatal("live checkout should not say Pro is not on sale")
 	}
 	if strings.Contains(body, "Lemon Squeezy") || strings.Contains(body, "merchant of record") {
-		t.Fatal("live checkout copy must stay vendor-neutral")
+		t.Fatal("live checkout copy must not name a retired checkout vendor")
+	}
+	if strings.Contains(body, "€79") || strings.Contains(body, "full refund") || strings.Contains(body, "within 14 days") {
+		t.Fatal("live checkout must not promise a future price or a refund period")
 	}
 	if strings.Contains(body, "already wired") || strings.Contains(body, "charge your first customer") {
 		t.Fatal("live checkout hero must not claim Lite already includes Pro plumbing")
@@ -177,8 +184,8 @@ func TestCheckoutLiveModeCopy(t *testing.T) {
 	rec = httptest.NewRecorder()
 	srv.Handler().ServeHTTP(rec, req)
 	llms := rec.Body.String()
-	if !strings.Contains(llms, "Checkout URL: https://checkout.example/pro") {
-		t.Fatal("llms.txt missing live checkout URL")
+	if !strings.Contains(llms, "[Buy Acme Go Pro](https://checkout.example/pro)") {
+		t.Fatal("llms.txt missing live checkout Markdown link")
 	}
 	if strings.Contains(llms, "Lemon Squeezy") {
 		t.Fatal("llms.txt names Lemon Squeezy")
@@ -187,7 +194,7 @@ func TestCheckoutLiveModeCopy(t *testing.T) {
 
 func TestRepoHasNoCheckoutVendorClaims(t *testing.T) {
 	root := repoRoot(t)
-	needles := []string{"Lemon Squeezy", "lemonsqueezy", "merchant of record"}
+	needles := []string{"Lemon Squeezy", "lemonsqueezy"}
 	skipDir := map[string]bool{".git": true, "bin": true, "tmp": true}
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {

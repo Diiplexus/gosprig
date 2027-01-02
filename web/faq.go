@@ -18,10 +18,10 @@ func FAQItems(p Page) []FAQItem {
 		supportAnswer = "No 1:1 support. Docs, commented code and GitHub Issues for bugs. That's why Pro is " + p.PriceLabel() + " and not €499."
 	}
 	checkoutQ := "Can I buy Pro today?"
-	checkoutA := "No. Pro is not on sale yet. Join the Pro waitlist and we will email you when checkout opens. The planned launch price is " + p.PriceLabel() + " one-time."
+	checkoutA := "No. Pro is not on sale yet. Join the Pro waitlist and we will email you when checkout opens. The price is " + p.PriceLabel() + "."
 	if p.CheckoutLive() {
 		checkoutQ = "How does Pro checkout work?"
-		checkoutA = "Use Get Pro on this page. Checkout is handled by the payment provider linked from that button. The Pro code uses Stripe so you can charge your own customers."
+		checkoutA = "Use Buy " + p.ProductName + " Pro on this page. Checkout is handled by Polar, which calculates VAT at checkout. After payment you receive the Pro zip with full source code. The Pro code uses Stripe so you can charge your own customers."
 	}
 	return []FAQItem{
 		{

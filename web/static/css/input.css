@@ -39,4 +39,8 @@
   .legal-copy ul {
     @apply list-disc space-y-1 pl-5;
   }
+
+  .legal-copy ol {
+    @apply list-decimal space-y-1 pl-5;
+  }
 }

@@ -96,6 +96,7 @@ if [[ "$REMOTE" -eq 0 ]]; then
     DOMAIN="$DOMAIN" \
     PRO_PRICE_EUR="$PRO_PRICE_EUR" \
     LITE_REPO_PUBLIC=false \
+    UMAMI_WEBSITE_ID= \
     LEGAL_ENTITY_NAME="$LEGAL_ENTITY_NAME" \
     LEGAL_ADDRESS="$LEGAL_ADDRESS" \
     LEGAL_JURISDICTION="$LEGAL_JURISDICTION" \
@@ -224,12 +225,29 @@ if [[ "$REMOTE" -eq 0 ]]; then
     echo "smoke: landing title missing brand and keyword" >&2
     exit 1
   fi
-  if ! grep -Fq "€${PRO_PRICE_EUR}" <<<"$landing"; then
-    echo "smoke: landing missing configured Pro price" >&2
+  if ! grep -Fq "€${PRO_PRICE_EUR} + VAT" <<<"$landing"; then
+    echo "smoke: landing missing configured Pro price with VAT" >&2
+    exit 1
+  fi
+  if ! grep -Fq "Buy ${PRODUCT_NAME} Pro, €${PRO_PRICE_EUR} + VAT" <<<"$landing"; then
+    echo "smoke: landing missing buy CTA" >&2
     exit 1
   fi
   if ! grep -Fq "\"price\":\"${PRO_PRICE_EUR}\"" <<<"$landing"; then
     echo "smoke: JSON-LD missing configured Pro price" >&2
+    exit 1
+  fi
+  if ! grep -Fq '"valueAddedTaxIncluded":false' <<<"$landing"; then
+    echo "smoke: JSON-LD missing valueAddedTaxIncluded=false" >&2
+    exit 1
+  fi
+  if grep -Fq "cloud.umami.is/script.js" <<<"$landing"; then
+    echo "smoke: landing loaded Umami while UMAMI_WEBSITE_ID is unset" >&2
+    exit 1
+  fi
+  landing_headers="$(smoke_curl -sS -D - -o /dev/null "$BASE/")"
+  if grep -qi '^Content-Security-Policy:' <<<"$landing_headers"; then
+    echo "smoke: CSP changed while UMAMI_WEBSITE_ID is unset" >&2
     exit 1
   fi
 fi
@@ -362,6 +380,35 @@ if [[ "$REMOTE" -eq 0 ]]; then
     fi
   done
 fi
+if grep -Fq "/thanks" /tmp/gosprig-smoke-sitemap.xml; then
+  echo "smoke: /sitemap.xml must not include /thanks" >&2
+  exit 1
+fi
+
+thanks_headers="$(mktemp -t gosprig-smoke-thanks.XXXXXX)"
+thanks_body="$(smoke_curl -sS -D "$thanks_headers" "$BASE/thanks?checkout_id=smoke-checkout-id")"
+thanks_code="$(awk 'BEGIN{code=0} /^HTTP/{code=$2} END{print code}' "$thanks_headers")"
+rm -f "$thanks_headers"
+if [[ "$thanks_code" != "200" ]]; then
+  echo "smoke: GET /thanks status $thanks_code, want 200" >&2
+  exit 1
+fi
+if ! grep -Fq 'name="robots" content="noindex"' <<<"$thanks_body"; then
+  echo "smoke: GET /thanks missing noindex" >&2
+  exit 1
+fi
+if grep -Fq "smoke-checkout-id" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks echoed checkout_id" >&2
+  exit 1
+fi
+if ! grep -Fq "Thanks for buying" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks missing thank-you copy" >&2
+  exit 1
+fi
+if ! grep -Fq "Polar customer portal" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks missing Polar customer portal link" >&2
+  exit 1
+fi
 
 for path in /llms.txt /llms-full.txt; do
   llms_headers="$(smoke_curl -fsS -D - "$BASE$path" -o /tmp/gosprig-smoke-llms.txt)"
@@ -370,7 +417,7 @@ for path in /llms.txt /llms-full.txt; do
     exit 1
   fi
   if [[ "$REMOTE" -eq 0 ]]; then
-    for want in "$PRODUCT_NAME" "Go SaaS starter kit" "https://smoke.test" "$CHECKOUT_URL" "€${PRO_PRICE_EUR}" "Lite source: not public yet" "Landing, legal pages (/privacy, /terms, /cookies), 404, and healthcheck"; do
+    for want in "$PRODUCT_NAME" "Go SaaS starter kit" "https://smoke.test" "$CHECKOUT_URL" "€${PRO_PRICE_EUR} + VAT" "Lite source: not public yet" "Landing, legal pages (/privacy, /terms, /cookies), 404, and healthcheck" "[Home](https://smoke.test/)"; do
       if ! grep -Fq "$want" /tmp/gosprig-smoke-llms.txt; then
         echo "smoke: $path missing $want" >&2
         exit 1
@@ -378,6 +425,14 @@ for path in /llms.txt /llms-full.txt; do
     done
     if grep -Fq "cp .env.example .env && make dev" /tmp/gosprig-smoke-llms.txt; then
       echo "smoke: $path must not publish Lite setup commands while LITE_REPO_PUBLIC=false" >&2
+      exit 1
+    fi
+    if ! grep -Eq '\[[^]]+\]\(https?://[^)]+\)' /tmp/gosprig-smoke-llms.txt; then
+      echo "smoke: $path missing Markdown links" >&2
+      exit 1
+    fi
+    if grep -Fq "https://github.com/Diiplexus/gosprig" /tmp/gosprig-smoke-llms.txt; then
+      echo "smoke: $path must not link the Lite repository while LITE_REPO_PUBLIC=false" >&2
       exit 1
     fi
   else
@@ -608,6 +663,90 @@ if [[ "$REMOTE" -eq 0 ]]; then
     cat "$LOG" >&2
     exit 1
   fi
+
+  UMAMI_PORT=$((PORT + 1))
+  UMAMI_ADDR="127.0.0.1:${UMAMI_PORT}"
+  UMAMI_BASE="http://${UMAMI_ADDR}"
+  UMAMI_LOG="$(mktemp -t gosprig-smoke-umami.XXXXXX)"
+  UMAMI_ID="0190e2fa-e480-4f3f-a044-1f13dda897fc"
+  DATABASE_URL= \
+    PRODUCT_NAME="$PRODUCT_NAME" \
+    CHECKOUT_URL="$CHECKOUT_URL" \
+    SUPPORT_EMAIL="$SUPPORT_EMAIL" \
+    DOMAIN="$DOMAIN" \
+    PRO_PRICE_EUR="$PRO_PRICE_EUR" \
+    LITE_REPO_PUBLIC=false \
+    UMAMI_WEBSITE_ID="$UMAMI_ID" \
+    HTTP_ADDR="$UMAMI_ADDR" \
+    "$BIN" >"$UMAMI_LOG" 2>&1 &
+  UMAMI_PID=$!
+  umami_ready=0
+  for _ in $(seq 1 50); do
+    if curl -fsS "$UMAMI_BASE/healthz" >/dev/null 2>&1; then
+      umami_ready=1
+      break
+    fi
+    if ! kill -0 "$UMAMI_PID" 2>/dev/null; then
+      echo "smoke: Umami server exited before becoming ready" >&2
+      cat "$UMAMI_LOG" >&2
+      rm -f "$UMAMI_LOG"
+      exit 1
+    fi
+    sleep 0.1
+  done
+  if [[ "$umami_ready" -ne 1 ]]; then
+    echo "smoke: Umami server did not become ready on $UMAMI_BASE" >&2
+    cat "$UMAMI_LOG" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  umami_landing="$(curl -fsS "$UMAMI_BASE/")"
+  if ! grep -Fq "The site sets no analytics cookies." <<<"$umami_landing"; then
+    echo "smoke: Umami banner missing no-analytics-cookies sentence" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  if grep -Fq "Optional analytics stay off unless you allow them." <<<"$umami_landing"; then
+    echo "smoke: Umami banner still says optional analytics stay off until allowed" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  if ! grep -Fq "https://cloud.umami.is/script.js" <<<"$umami_landing"; then
+    echo "smoke: Umami landing missing cloud.umami.is script" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  if ! grep -Fq "data-website-id=\"${UMAMI_ID}\"" <<<"$umami_landing"; then
+    echo "smoke: Umami landing missing data-website-id" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  if ! grep -Fq 'data-do-not-track="true"' <<<"$umami_landing"; then
+    echo "smoke: Umami landing missing data-do-not-track" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  umami_gpc="$(curl -fsS -H "Sec-GPC: 1" "$UMAMI_BASE/")"
+  if grep -Fq "cloud.umami.is/script.js" <<<"$umami_gpc"; then
+    echo "smoke: Umami script rendered with Sec-GPC: 1" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  kill -TERM "$UMAMI_PID"
+  wait "$UMAMI_PID"
+  umami_status=$?
+  rm -f "$UMAMI_LOG"
+  if [[ "$umami_status" -ne 0 ]]; then
+    echo "smoke: Umami server did not shut down cleanly (exit $umami_status)" >&2
+    exit 1
+  fi
 fi
 
-echo "smoke: ok (healthz, landing env copy, legal pages with site nav, consent accept/reject, GPC, canonicals, robots/sitemap/llms, styled 404, brand scan, no localhost SEO URLs)"
+echo "smoke: ok (healthz, landing env copy, legal pages with site nav, /thanks, consent accept/reject, GPC, canonicals, robots/sitemap/llms, Umami off/on/GPC, styled 404, brand scan, no localhost SEO URLs)"

@@ -22,6 +22,9 @@ templ Privacy(cfg Page) {
 				<li>Technical data needed to serve the site (IP address, user agent, request time) in server logs.</li>
 				<li>Cookie preference data stored in the first-party <code>consent_prefs</code> cookie.</li>
 				<li>Messages you send to { cfg.LegalContactEmail }.</li>
+				if cfg.UmamiEnabled() {
+					<li>Aggregated Umami Cloud statistics (EU region). Umami sets no cookies. Global Privacy Control and Do Not Track turn this measurement off.</li>
+				}
 				if cfg.DiscloseProProcessors {
 					<li>Account data: email address, password hash, plan and payment status, consent timestamps, and session metadata.</li>
 					<li>Billing identifiers received from Stripe (customer ID, checkout and subscription status). Card numbers are collected by Stripe, not stored by us.</li>
@@ -32,7 +35,11 @@ templ Privacy(cfg Page) {
 			<ul>
 				<li><strong>Provide the website and keep it secure</strong> — legitimate interests (Art. 6(1)(f) GDPR) and, where a cookie is strictly necessary, ePrivacy exemption.</li>
 				<li><strong>Remember cookie choices</strong> — legal obligation / strictly necessary storage.</li>
-				<li><strong>Optional analytics</strong> — consent (Art. 6(1)(a) GDPR and ePrivacy). Analytics stay off until you opt in, and stay off when your browser sends Global Privacy Control.</li>
+				if cfg.UmamiEnabled() {
+					<li><strong>Aggregated statistics</strong> — legitimate interests (Art. 6(1)(f) GDPR). The site uses Umami Cloud in the EU region, sets no cookies, and keeps aggregated statistics only. Global Privacy Control and Do Not Track turn it off.</li>
+				} else {
+					<li><strong>Optional analytics</strong> — consent (Art. 6(1)(a) GDPR and ePrivacy). Analytics stay off until you opt in, and stay off when your browser sends Global Privacy Control.</li>
+				}
 				<li><strong>Answer privacy requests</strong> — legal obligation (Art. 6(1)(c) GDPR).</li>
 				if cfg.DiscloseProProcessors {
 					<li><strong>Create and manage your account</strong> — contract (Art. 6(1)(b) GDPR).</li>
@@ -42,6 +49,11 @@ templ Privacy(cfg Page) {
 
 			<h2>4. Recipients</h2>
 			<p>We use hosting and infrastructure providers acting on our instructions. We do not sell personal information.</p>
+			if cfg.UmamiEnabled() {
+				<ul>
+					<li><strong>Umami Cloud (EU region)</strong> — cookieless aggregated statistics. Global Privacy Control and Do Not Track turn it off.</li>
+				</ul>
+			}
 			if cfg.DiscloseProProcessors {
 				<ul>
 					<li><strong>Stripe</strong> — payment processing and customer portal. Stripe acts as an independent controller for payment-card data and as a processor/service provider for billing metadata we receive.</li>
@@ -87,6 +99,8 @@ templ Privacy(cfg Page) {
 			<p>If California or similar US state law applies, this section supplements the rest of this policy.</p>
 			if cfg.DiscloseProProcessors {
 				<p><strong>Categories of personal information collected:</strong> identifiers (such as IP address and email), internet activity (request logs and, if you opt in, analytics), and commercial information related to your plan.</p>
+			} else if cfg.UmamiEnabled() {
+				<p><strong>Categories of personal information collected:</strong> identifiers (such as IP address), internet activity (request logs and cookieless aggregated Umami Cloud statistics), and messages you send to our contact email.</p>
 			} else {
 				<p><strong>Categories of personal information collected:</strong> identifiers (such as IP address), internet activity (request logs and, if you opt in, analytics), and messages you send to our contact email.</p>
 			}
@@ -101,6 +115,9 @@ templ Privacy(cfg Page) {
 			</p>
 			<p>
 				We honor the Global Privacy Control signal (<code>Sec-GPC: 1</code>) as a request to opt out of sale/sharing and as an instruction to keep optional analytics off.
+				if cfg.UmamiEnabled() {
+					<span> Umami Cloud also stays off when Global Privacy Control or Do Not Track is on.</span>
+				}
 			</p>
 
 			<h2>9. Cookies</h2>
@@ -177,7 +194,11 @@ templ Cookies(cfg Page) {
 			<p class="text-sm text-slate-400">Effective date: { cfg.LegalEffectiveDate }</p>
 			<p>
 				This Cookie Policy explains how { cfg.LegalEntityName } uses cookies and similar storage on { cfg.ProductName }.
-				Optional analytics cookies stay off until you opt in. We honor Global Privacy Control.
+				if cfg.UmamiEnabled() {
+					The site uses Umami Cloud (EU region) for aggregated statistics only. Umami sets no cookies. Global Privacy Control and Do Not Track turn it off.
+				} else {
+					Optional analytics cookies stay off until you opt in. We honor Global Privacy Control.
+				}
 			</p>
 			<h2>Strictly necessary cookies</h2>
 			<div class="card mt-4 overflow-x-auto">
@@ -206,37 +227,49 @@ templ Cookies(cfg Page) {
 				</table>
 			</div>
 
-			<h2>Optional analytics cookies</h2>
-			<div class="card mt-4 overflow-x-auto">
-				<table class="w-full min-w-[640px] text-left text-sm">
-					<thead class="bg-white/5 text-slate-400">
-						<tr>
-							<th class="px-4 py-3 font-medium">Name</th>
-							<th class="px-4 py-3 font-medium">Purpose</th>
-							<th class="px-4 py-3 font-medium">Duration</th>
-						</tr>
-					</thead>
-					<tbody class="divide-y divide-white/10">
-						if cfg.DiscloseProProcessors {
+			if cfg.UmamiEnabled() {
+				<h2>Umami Cloud statistics</h2>
+				<p>
+					The site uses Umami Cloud (EU region). Umami sets no cookies and keeps aggregated statistics only.
+					Global Privacy Control and Do Not Track turn it off.
+				</p>
+			} else {
+				<h2>Optional analytics cookies</h2>
+				<div class="card mt-4 overflow-x-auto">
+					<table class="w-full min-w-[640px] text-left text-sm">
+						<thead class="bg-white/5 text-slate-400">
 							<tr>
-								<td class="px-4 py-3 font-mono text-slate-300">Plausible / Umami</td>
-								<td class="px-4 py-3">Optional aggregated analytics, loaded only after you allow analytics and only when Global Privacy Control is off.</td>
-								<td class="px-4 py-3">Set by the analytics provider if you opt in</td>
+								<th class="px-4 py-3 font-medium">Name</th>
+								<th class="px-4 py-3 font-medium">Purpose</th>
+								<th class="px-4 py-3 font-medium">Duration</th>
 							</tr>
-						} else {
-							<tr>
-								<td class="px-4 py-3 font-mono text-slate-300">None by default</td>
-								<td class="px-4 py-3">Lite does not load analytics scripts. If you add optional analytics later, gate them with <code>AnalyticsAllowed</code> and list them here.</td>
-								<td class="px-4 py-3">—</td>
-							</tr>
-						}
-					</tbody>
-				</table>
-			</div>
+						</thead>
+						<tbody class="divide-y divide-white/10">
+							if cfg.DiscloseProProcessors {
+								<tr>
+									<td class="px-4 py-3 font-mono text-slate-300">Plausible / Umami</td>
+									<td class="px-4 py-3">Optional aggregated analytics, loaded only after you allow analytics and only when Global Privacy Control is off.</td>
+									<td class="px-4 py-3">Set by the analytics provider if you opt in</td>
+								</tr>
+							} else {
+								<tr>
+									<td class="px-4 py-3 font-mono text-slate-300">None by default</td>
+									<td class="px-4 py-3">Lite does not load analytics scripts. If you add optional analytics later, gate them with <code>AnalyticsAllowed</code> and list them here.</td>
+									<td class="px-4 py-3">—</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
 
 			if cfg.GPCEnabled {
 				<p class="rounded-lg border border-go-500/30 bg-go-500/10 px-3 py-2 text-sm text-slate-200">
-					Global Privacy Control is on for this browser. Optional analytics are treated as opted out.
+					if cfg.UmamiEnabled() {
+						Global Privacy Control is on for this browser. Cookieless Umami statistics stay off, and optional cookies stay off.
+					} else {
+						Global Privacy Control is on for this browser. Optional analytics are treated as opted out.
+					}
 				</p>
 			}
 
@@ -246,7 +279,11 @@ templ Cookies(cfg Page) {
 				<p class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">Preferences saved.</p>
 			}
 			if cfg.GPCEnabled {
-				<p class="text-sm text-slate-300">Accepting all cookies still leaves analytics off while Global Privacy Control is on.</p>
+				if cfg.UmamiEnabled() {
+					<p class="text-sm text-slate-300">Accepting optional cookies still leaves cookieless Umami statistics off while Global Privacy Control is on.</p>
+				} else {
+					<p class="text-sm text-slate-300">Accepting all cookies still leaves analytics off while Global Privacy Control is on.</p>
+				}
 			}
 			<div class="card mt-4 p-6">
 				@ConsentPreferencesForm(cfg)

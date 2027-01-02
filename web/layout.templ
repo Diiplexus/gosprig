@@ -37,6 +37,9 @@ templ Layout(title, description string, cfg Page) {
 			<link rel="apple-touch-icon" href={ cfg.StaticHref("/static/apple-touch-icon.png") }/>
 			<link rel="stylesheet" href={ cfg.StaticHref("/static/css/app.css") }/>
 			<script src={ cfg.StaticHref("/static/js/htmx.min.js") } defer></script>
+			if cfg.ShowUmamiScript() {
+				<script defer src="https://cloud.umami.is/script.js" data-website-id={ cfg.UmamiWebsiteID } data-do-not-track="true"></script>
+			}
 		</head>
 		<body class="min-h-full grid-bg">
 			<div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,173,216,0.16),_transparent_55%)]"></div>
@@ -111,7 +114,12 @@ templ ConsentBanner(cfg Page) {
 			<div>
 				<p id="consent-title" class="text-base font-semibold text-white">Cookies and privacy choices</p>
 				<p id="consent-copy" class="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-					We use a strictly necessary preference cookie to remember this choice. Optional analytics stay off unless you allow them.
+					We use a strictly necessary preference cookie to remember this choice.
+					if cfg.UmamiEnabled() {
+						The site sets no analytics cookies. Cookieless, aggregated statistics (Umami) run unless Global Privacy Control or Do Not Track is on. This choice covers optional cookies.
+					} else {
+						Optional analytics stay off unless you allow them.
+					}
 					if cfg.GPCEnabled {
 						<span> Your browser sent Global Privacy Control, so analytics stay off.</span>
 					}
@@ -150,7 +158,11 @@ templ ConsentPreferencesForm(cfg Page) {
 					<span><strong class="text-white">Optional analytics</strong> — blocked because Global Privacy Control is on.</span>
 				} else {
 					<input class="mt-1" type="checkbox" name="analytics" value="1" checked?={ cfg.AnalyticsConsent }/>
-					<span><strong class="text-white">Optional analytics</strong> — aggregated usage measurement. Off unless you enable it.</span>
+					if cfg.UmamiEnabled() {
+						<span><strong class="text-white">Optional cookies</strong> — this choice covers optional cookies. Cookieless, aggregated statistics (Umami) run unless Global Privacy Control or Do Not Track is on.</span>
+					} else {
+						<span><strong class="text-white">Optional analytics</strong> — aggregated usage measurement. Off unless you enable it.</span>
+					}
 				}
 			</label>
 		</fieldset>

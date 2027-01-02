@@ -94,8 +94,13 @@ func (s *Server) llmsPage() web.Page {
 		Domain:         s.cfg.DisplayHost(),
 		PublicURL:      s.cfg.PublicURL(),
 		ProPriceEUR:    s.cfg.PriceEUR(),
+		PolarPortalURL: s.cfg.PolarPortalURL,
 		LiteRepoPublic: s.cfg.LiteRepoPublic,
 	}
+}
+
+func llmsLink(name, href, desc string) string {
+	return fmt.Sprintf("- [%s](%s): %s\n", name, href, desc)
 }
 
 func (s *Server) llmsTxt(full bool) string {
@@ -109,25 +114,52 @@ func (s *Server) llmsTxt(full bool) string {
 	if p.CheckoutLive() {
 		fmt.Fprintf(&b, "> %s is a %s. Lite is the free MIT skeleton that serves this site. Pro is a one-time %s license with auth, Stripe billing, and mail.\n\n", name, web.KeywordPhrase, price)
 	} else {
-		fmt.Fprintf(&b, "> %s is a %s. Lite is the free MIT skeleton that serves this site. Pro is planned as a one-time %s license with auth, Stripe billing, and mail, and is not on sale yet.\n\n", name, web.KeywordPhrase, price)
+		fmt.Fprintf(&b, "> %s is a %s. Lite is the free MIT skeleton that serves this site. Pro is a one-time %s license with auth, Stripe billing, and mail, and is not on sale yet.\n\n", name, web.KeywordPhrase, price)
 	}
 	fmt.Fprintf(&b, "- Product: %s\n", name)
-	fmt.Fprintf(&b, "- Public URL: %s\n", origin)
 	if p.CheckoutLive() {
-		fmt.Fprintf(&b, "- Checkout URL: %s\n", checkout)
 		fmt.Fprintf(&b, "- Pro price: %s one-time\n", price)
 	} else {
 		fmt.Fprintf(&b, "- Checkout: Pro is not on sale yet. Join the Pro waitlist at %s\n", p.WaitlistMailto())
-		fmt.Fprintf(&b, "- Pro price: %s one-time planned launch price\n", price)
+		fmt.Fprintf(&b, "- Pro price: %s one-time\n", price)
 	}
 	fmt.Fprintf(&b, "- Support: %s\n", s.cfg.SupportEmail)
-	if p.ShowLiteRepo() {
-		fmt.Fprintf(&b, "- Lite repository: %s\n", p.LiteRepoHref())
-	} else {
+	if !p.ShowLiteRepo() {
 		b.WriteString("- Lite source: not public yet\n")
 	}
 	fmt.Fprintf(&b, "- Stack: Go 1.22+ stdlib `net/http`, PostgreSQL, templ, HTMX, Tailwind standalone (no Node)\n")
 	fmt.Fprintf(&b, "- License: Lite MIT; Pro unlimited own/client projects, do not resell the boilerplate\n\n")
+
+	b.WriteString("## Site\n\n")
+	b.WriteString(llmsLink(name, origin+"/", "official landing for the "+web.KeywordPhrase))
+	b.WriteByte('\n')
+
+	if p.ShowLiteRepo() {
+		b.WriteString("## Lite repository\n\n")
+		b.WriteString(llmsLink("Lite repository", p.LiteRepoHref(), "free MIT source that serves this site"))
+		b.WriteByte('\n')
+	}
+
+	b.WriteString("## Public pages\n\n")
+	b.WriteString(llmsLink("Home", origin+"/", "landing page"))
+	b.WriteString(llmsLink("Privacy", origin+"/privacy", "privacy policy"))
+	b.WriteString(llmsLink("Terms", origin+"/terms", "terms of service"))
+	b.WriteString(llmsLink("Cookies", origin+"/cookies", "cookie policy and privacy choices"))
+	b.WriteByte('\n')
+
+	b.WriteString("## Machine files\n\n")
+	b.WriteString(llmsLink("robots.txt", origin+"/robots.txt", "crawler rules and sitemap pointer"))
+	b.WriteString(llmsLink("sitemap.xml", origin+"/sitemap.xml", "public indexable routes"))
+	b.WriteString(llmsLink("llms.txt", origin+"/llms.txt", "short machine-readable product summary"))
+	b.WriteString(llmsLink("llms-full.txt", origin+"/llms-full.txt", "extended machine-readable product summary"))
+	b.WriteByte('\n')
+
+	if p.CheckoutLive() {
+		b.WriteString("## Checkout\n\n")
+		b.WriteString(llmsLink("Buy "+name+" Pro", checkout, "Polar checkout for the Pro zip, "+price))
+		b.WriteByte('\n')
+	}
+
 	if p.ShowLiteRepo() {
 		b.WriteString("## Setup\n\n")
 		b.WriteString("```bash\ncp .env.example .env && make dev\n```\n\n")
@@ -136,23 +168,22 @@ func (s *Server) llmsTxt(full bool) string {
 	} else {
 		b.WriteString("## Setup\n\n")
 		b.WriteString("The Lite source code is not public yet.\n\n")
+		b.WriteString("## Verify\n\n")
+		b.WriteString("The Lite source code is not public yet.\n\n")
 	}
 	b.WriteString("## Lite vs Pro\n\n")
-	fmt.Fprintf(&b, "| | Lite (free, MIT) | Pro (%s one-time) |\n", price)
+	fmt.Fprintf(&b, "| | Lite (free, MIT) | Pro (%s) |\n", price)
 	b.WriteString("|---|---|---|\n")
-	fmt.Fprintf(&b, "| Screens | %s | Landing, login/signup, pricing, `/app`, account/billing |\n", web.LiteScreens)
-	b.WriteString("| Go stdlib net/http, templ/HTMX, Tailwind standalone, Postgres | yes | yes |\n")
-	b.WriteString("| Auth, sessions, Stripe Checkout/webhooks/portal, Mailer/Resend | no | yes |\n")
-	b.WriteString("| Optional Plausible/Umami | no | yes, gated by cookie consent |\n")
-	b.WriteString("| Lifetime updates | no | yes |\n\n")
-	fmt.Fprintf(&b, "Public pages: %s/ %s/privacy %s/terms %s/cookies\n", origin, origin, origin, origin)
-	fmt.Fprintf(&b, "Machine files: %s/robots.txt %s/sitemap.xml %s/llms.txt %s/llms-full.txt\n", origin, origin, origin, origin)
+	for _, row := range web.LiteVsProRows() {
+		fmt.Fprintf(&b, "| %s | %s | %s |\n", row.Feature, row.Lite, row.Pro)
+	}
+	b.WriteByte('\n')
 
 	if !full {
 		return b.String()
 	}
 
-	b.WriteString("\n## Architecture\n\n")
+	b.WriteString("## Architecture\n\n")
 	b.WriteString("- `cmd/server`: process entry, migrations, graceful shutdown\n")
 	b.WriteString("- `internal/http`: routing, legal pages, consent cookie, discoverability files\n")
 	b.WriteString("- `internal/db`: Postgres pool, goose migrations\n")
@@ -162,13 +193,14 @@ func (s *Server) llmsTxt(full bool) string {
 	b.WriteString("## Routes\n\n")
 	b.WriteString("- `GET /` landing\n")
 	b.WriteString("- `GET /privacy`, `GET /terms`, `GET /cookies` legal pages\n")
+	b.WriteString("- `GET /thanks` post-checkout thank-you page (noindex)\n")
 	b.WriteString("- `POST /consent` save cookie preferences\n")
 	b.WriteString("- `GET /healthz` JSON health\n")
 	b.WriteString("- `GET /favicon.ico` favicon\n")
 	b.WriteString("- `GET /robots.txt`, `GET /sitemap.xml`, `GET /llms.txt`, `GET /llms-full.txt`\n")
 	b.WriteString("- `GET /static/` CSS, HTMX, OG image, favicon PNG files\n\n")
 	b.WriteString("## Environment\n\n")
-	b.WriteString("- `PRODUCT_NAME`, `CHECKOUT_URL`, `SUPPORT_EMAIL`, `DOMAIN`, `PUBLIC_URL`, `HTTP_ADDR`, `PRO_PRICE_EUR`, `LITE_REPO_PUBLIC`\n")
+	b.WriteString("- `PRODUCT_NAME`, `CHECKOUT_URL`, `SUPPORT_EMAIL`, `DOMAIN`, `PUBLIC_URL`, `HTTP_ADDR`, `PRO_PRICE_EUR`, `LITE_REPO_PUBLIC`, `POLAR_PORTAL_URL`\n")
 	b.WriteString("- `LEGAL_ENTITY_NAME`, `LEGAL_ADDRESS`, `LEGAL_JURISDICTION`, `LEGAL_CONTACT_EMAIL`, `LEGAL_EFFECTIVE_DATE`\n")
 	b.WriteString("- `DATABASE_URL` (optional for landing-only)\n")
 	b.WriteString("- `OG_IMAGE_URL` (optional; defaults to `/static/og.png`)\n\n")

@@ -1,0 +1,26 @@
+package web
+
+templ Thanks(cfg Page) {
+	@Layout("Thanks for buying "+cfg.ProductName+" Pro", "Thanks for buying "+cfg.ProductName+" Pro. Check your email for the Polar receipt and download access.", cfg) {
+		@SiteHeader(cfg, false)
+		@LegalArticle(cfg, "Thanks for buying "+cfg.ProductName+" Pro") {
+			<p>
+				Thanks for buying { cfg.ProductName } Pro. Check your email for the Polar receipt and download access.
+			</p>
+			<p>
+				You can download the zip any time from the
+				<a class="text-go-400 hover:underline" href={ templ.SafeURL(cfg.ResolvedPolarPortalURL()) }>Polar customer portal</a>.
+			</p>
+			<h2>Quickstart</h2>
+			<ol class="list-decimal space-y-1 pl-5">
+				<li>Unzip the Pro archive.</li>
+				<li><code>cp .env.example .env</code></li>
+				<li><code>make dev</code></li>
+			</ol>
+			<p>See the README inside the zip for the rest of the setup.</p>
+			<p>
+				Support: <a class="text-go-400 hover:underline" href={ templ.SafeURL("mailto:" + cfg.SupportEmail) }>{ cfg.SupportEmail }</a>
+			</p>
+		}
+	}
+}

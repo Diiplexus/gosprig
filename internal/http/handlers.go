@@ -23,6 +23,9 @@ func (s *Server) page(r *http.Request) web.Page {
 	if r.URL.Path == "/cookies" {
 		redirect = "/cookies?saved=1#preferences"
 	}
+	if r.URL.Path == "/thanks" {
+		redirect = "/thanks"
+	}
 	return web.Page{
 		ProductName:        s.cfg.ProductName,
 		CheckoutURL:        s.cfg.CheckoutURL,
@@ -30,6 +33,8 @@ func (s *Server) page(r *http.Request) web.Page {
 		Domain:             s.cfg.DisplayHost(),
 		PublicURL:          s.cfg.PublicURL(),
 		ProPriceEUR:        s.cfg.PriceEUR(),
+		PolarPortalURL:     s.cfg.PolarPortalURL,
+		UmamiWebsiteID:     s.cfg.UmamiWebsiteID,
 		LiteRepoPublic:     s.cfg.LiteRepoPublic,
 		LegalEntityName:    s.cfg.LegalEntityName,
 		LegalAddress:       s.cfg.LegalAddressOrFallback(),
@@ -66,6 +71,13 @@ func (s *Server) handleTerms(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleCookies(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, http.StatusOK, web.Cookies(s.page(r)))
+}
+
+func (s *Server) handleThanks(w http.ResponseWriter, r *http.Request) {
+	p := s.page(r)
+	p.NoIndex = true
+	p.CanonicalPath = ""
+	s.render(w, r, http.StatusOK, web.Thanks(p))
 }
 
 func (s *Server) handleConsent(w http.ResponseWriter, r *http.Request) {
