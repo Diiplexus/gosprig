@@ -77,6 +77,7 @@ func (s *Server) handleThanks(w http.ResponseWriter, r *http.Request) {
 	p := s.page(r)
 	p.NoIndex = true
 	p.CanonicalPath = ""
+	p.ThanksPage = true
 	s.render(w, r, http.StatusOK, web.Thanks(p))
 }
 

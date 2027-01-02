@@ -1,11 +1,12 @@
 package web
 
+// Thanks renders the Polar success page after Pro checkout.
 templ Thanks(cfg Page) {
-	@Layout("Thanks for buying "+cfg.ProductName+" Pro", "Thanks for buying "+cfg.ProductName+" Pro. Check your email for the Polar receipt and download access.", cfg) {
+	@Layout("Thanks for buying "+cfg.ProductName+" Pro", "Check your email for the Polar receipt and download access.", cfg) {
 		@SiteHeader(cfg, false)
 		@LegalArticle(cfg, "Thanks for buying "+cfg.ProductName+" Pro") {
 			<p>
-				Thanks for buying { cfg.ProductName } Pro. Check your email for the Polar receipt and download access.
+				Check your email for the Polar receipt and download access.
 			</p>
 			<p>
 				You can download the zip any time from the
@@ -15,7 +16,7 @@ templ Thanks(cfg Page) {
 			<ol class="list-decimal space-y-1 pl-5">
 				<li>Unzip the Pro archive.</li>
 				<li><code>cp .env.example .env</code></li>
-				<li><code>make dev</code></li>
+				<li><code>make dev</code> needs Docker, or an existing Postgres <code>DATABASE_URL</code> (see the README).</li>
 			</ol>
 			<p>See the README inside the zip for the rest of the setup.</p>
 			<p>

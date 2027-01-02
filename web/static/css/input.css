@@ -43,4 +43,15 @@
   .legal-copy ol {
     @apply list-decimal space-y-1 pl-5;
   }
+
+  /* HTMX indicator styles live in the stylesheet so the script does not inject a style tag. */
+  .htmx-indicator {
+    opacity: 0;
+  }
+
+  .htmx-request .htmx-indicator,
+  .htmx-request.htmx-indicator {
+    opacity: 1;
+    transition: opacity 200ms ease-in;
+  }
 }

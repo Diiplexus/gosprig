@@ -1,6 +1,6 @@
 # Fly.io config for the Lite landing. No Postgres: DATABASE_URL stays unset.
 # Official gosprig.dev deploy: fly deploy --ha=false
-# Kit users: change `app`, PUBLIC_URL, DOMAIN, PRODUCT_NAME, LITE_REPO_PUBLIC, and UMAMI_WEBSITE_ID before deploying.
+# Kit users: change `app`, PUBLIC_URL, DOMAIN, PRODUCT_NAME, LITE_REPO_PUBLIC, UMAMI_WEBSITE_ID, and CHECKOUT_URL before deploying.
 # Do not put secrets in this file.
 
 app = "gosprig"
@@ -17,7 +17,8 @@ primary_region = "fra"
   PRO_PRICE_EUR = "49"
   LITE_REPO_PUBLIC = "true"
   UMAMI_WEBSITE_ID = "0190e2fa-e480-4f3f-a044-1f13dda897fc"
-  # CHECKOUT_URL = "https://..."  # Polar checkout link; uncomment to open sales
+  # Kit users: change or remove CHECKOUT_URL. The checked-in value is the official gosprig.dev Polar checkout link.
+  CHECKOUT_URL = "https://buy.polar.sh/polar_cl_5OGTCDYV9ii7nogY6j8y6GqEB8PzTAtcKPVR22yPhU9"
 
 [http_service]
   internal_port = 8080

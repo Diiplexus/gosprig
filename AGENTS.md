@@ -31,12 +31,12 @@ scripts/smoke.sh   boot the binary and assert health, legal, consent, SEO files
 - `PRODUCT_NAME` defaults to `gosprig`. Keep the search phrase **Go SaaS starter kit** next to the brand in the title, H1, README, and `llms.txt`.
 - `PUBLIC_URL` / `DOMAIN` feed canonicals, sitemap, OG, and llms. Local default is `localhost:8080`. The official landing origin is `https://gosprig.dev`.
 - `PRO_PRICE_EUR` defaults to `49` and is the only source for landing, JSON-LD, and llms prices. Public price labels use `€49 + VAT`.
-- `CHECKOUT_URL` defaults to empty. Unset or empty shows "Join the Pro waitlist" (`mailto:{SUPPORT_EMAIL}?subject=gosprig%20Pro%20waitlist`). Set a Polar checkout URL to show the buy button.
+- `CHECKOUT_URL` defaults to empty in code and `.env.example`. Unset or empty shows "Join the Pro waitlist" (`mailto:{SUPPORT_EMAIL}?subject=gosprig%20Pro%20waitlist`). `fly.toml` sets the official Polar checkout URL so the gosprig.dev landing shows the buy button. Kit users must change or remove it.
 - `POLAR_PORTAL_URL` defaults to `https://polar.sh/gosprig/portal` and is linked from `/thanks`.
 - `SUPPORT_EMAIL` defaults to `hello@gosprig.dev`.
 - `LITE_REPO_PUBLIC` defaults to `false` in code. `fly.toml` sets it to `true` so the official landing keeps GitHub links after `fly deploy --ha=false`.
 - `UMAMI_WEBSITE_ID` defaults to empty. When set, the layout loads cookieless Umami Cloud unless `Sec-GPC: 1`. `fly.toml` sets the official public website ID. Kit users must change or remove it.
-- Kit users must replace `fly.toml` `app`, domain, product env, `LITE_REPO_PUBLIC`, and `UMAMI_WEBSITE_ID` before `fly deploy --ha=false`. The checked-in Fly config is the official landing config.
+- Kit users must replace `fly.toml` `app`, domain, product env, `LITE_REPO_PUBLIC`, `UMAMI_WEBSITE_ID`, and `CHECKOUT_URL` before `fly deploy --ha=false`. The checked-in Fly config is the official landing config.
 
 ## Verification
 
