@@ -1,12 +1,13 @@
 package web
 
+// Landing renders the public homepage.
 templ Landing(cfg Page) {
 	@Layout(cfg.LandingTitle(), cfg.LandingDescription(), cfg) {
 		@SiteHeader(cfg, true)
 		<main>
 			<section class="mx-auto max-w-6xl px-4 pb-20 pt-16 md:pt-24">
 				if cfg.ShowLiteRepo() {
-					<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300 hover:border-go-500/40">
+					<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300 hover:border-go-500/40" data-umami-event="github-lite-click" data-umami-event-location="hero-badge">
 						<span>This landing page runs on the free public skeleton repo → { cfg.LiteRepoHref() }</span>
 					</a>
 				} else {
@@ -15,15 +16,15 @@ templ Landing(cfg Page) {
 				<h1 class="mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-white md:text-6xl">{ cfg.ProductName }: Go SaaS starter kit</h1>
 				<p class="mt-5 max-w-2xl text-lg leading-8 text-slate-300">{ cfg.HeroSubtitle() }</p>
 				<div class="mt-8 flex flex-col gap-3 sm:flex-row">
-					<a href={ templ.SafeURL(cfg.CTAHref()) } class="inline-flex items-center justify-center rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.HeroCTALabel() }</a>
+					<a href={ templ.SafeURL(cfg.CTAHref()) } class="inline-flex items-center justify-center rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400" data-umami-event={ cfg.CTAEventName() } data-umami-event-location="hero">{ cfg.HeroCTALabel() }</a>
 					if cfg.ShowLiteRepo() {
-						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex items-center justify-center rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white hover:border-white/40">Clone the free Lite repo → { cfg.LiteRepoHref() }</a>
+						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex items-center justify-center rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white hover:border-white/40" data-umami-event="github-lite-click" data-umami-event-location="hero">Clone the free Lite repo → { cfg.LiteRepoHref() }</a>
 					}
 				</div>
 				if cfg.ShowLiteRepo() {
 					<p class="mt-4 text-sm text-slate-400">
 						Same code you're looking at right now.
-						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="text-go-400 underline-offset-4 hover:underline">View source</a>.
+						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="text-go-400 underline-offset-4 hover:underline" data-umami-event="github-lite-click" data-umami-event-location="hero-source">View source</a>.
 					</p>
 				}
 			</section>
@@ -151,7 +152,7 @@ templ Landing(cfg Page) {
 						<p class="mt-2 text-slate-300">Pro is not on sale yet.</p>
 						<p class="mt-4 text-sm leading-6 text-slate-300">Join the Pro waitlist and we will email you when checkout opens. Lite stays free under the MIT license.</p>
 					}
-					<a href={ templ.SafeURL(cfg.CTAHref()) } class="mt-6 inline-flex rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.PricingCTALabel() }</a>
+					<a href={ templ.SafeURL(cfg.CTAHref()) } class="mt-6 inline-flex rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400" data-umami-event={ cfg.CTAEventName() } data-umami-event-location="pricing">{ cfg.PricingCTALabel() }</a>
 					if cfg.CheckoutLive() {
 						<p class="mt-3 text-sm leading-6 text-slate-400">{ cfg.BuyNote() }</p>
 					}
@@ -174,10 +175,10 @@ templ Landing(cfg Page) {
 				<h2 class="text-3xl font-semibold tracking-tight md:text-4xl">Stop rebuilding the same plumbing.</h2>
 				<p class="mt-4 text-slate-300">{ cfg.FinalCTACopy() }</p>
 				<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-					<a href={ templ.SafeURL(cfg.CTAHref()) } class="inline-flex rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.FinalCTALabel() }</a>
+					<a href={ templ.SafeURL(cfg.CTAHref()) } class="inline-flex rounded-full bg-go-500 px-6 py-3 text-sm font-semibold text-ink-950 hover:bg-go-400" data-umami-event={ cfg.CTAEventName() } data-umami-event-location="final">{ cfg.FinalCTALabel() }</a>
 					if cfg.ShowLiteRepo() {
 						<span class="hidden text-slate-500 sm:inline">·</span>
-						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex rounded-full border border-white/15 px-6 py-3 text-sm font-semibold hover:border-white/40">Clone Lite</a>
+						<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="inline-flex rounded-full border border-white/15 px-6 py-3 text-sm font-semibold hover:border-white/40" data-umami-event="github-lite-click" data-umami-event-location="final">Clone Lite</a>
 					}
 				</div>
 			</section>

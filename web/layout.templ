@@ -1,5 +1,6 @@
 package web
 
+// Layout is the shared HTML document shell.
 templ Layout(title, description string, cfg Page) {
 	<!DOCTYPE html>
 	<html lang="en" class="h-full" data-analytics-allowed={ analyticsAttr(cfg.AnalyticsAllowed) }>
@@ -36,6 +37,7 @@ templ Layout(title, description string, cfg Page) {
 			<link rel="icon" type="image/png" sizes="192x192" href={ cfg.StaticHref("/static/favicon-192.png") }/>
 			<link rel="apple-touch-icon" href={ cfg.StaticHref("/static/apple-touch-icon.png") }/>
 			<link rel="stylesheet" href={ cfg.StaticHref("/static/css/app.css") }/>
+			<meta name="htmx-config" content='{"includeIndicatorStyles":false}'/>
 			<script src={ cfg.StaticHref("/static/js/htmx.min.js") } defer></script>
 			if cfg.ShowUmamiScript() {
 				<script defer src="https://cloud.umami.is/script.js" data-website-id={ cfg.UmamiWebsiteID } data-do-not-track="true"></script>
@@ -54,6 +56,7 @@ templ Layout(title, description string, cfg Page) {
 	</html>
 }
 
+// SiteHeader renders the sticky site navigation and sales CTA.
 templ SiteHeader(cfg Page, onLanding bool) {
 	<header class="sticky top-0 z-20 border-b border-white/10 bg-ink-950/80 backdrop-blur">
 		<div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
@@ -67,7 +70,7 @@ templ SiteHeader(cfg Page, onLanding bool) {
 				<a href={ templ.SafeURL(sectionHref(onLanding, "pricing")) } class="hover:text-white">Pricing</a>
 				<a href={ templ.SafeURL(sectionHref(onLanding, "faq")) } class="hover:text-white">FAQ</a>
 				if cfg.ShowLiteRepo() {
-					<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="hover:text-white">GitHub</a>
+					<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="hover:text-white" data-umami-event="github-lite-click" data-umami-event-location="header">GitHub</a>
 				}
 			</nav>
 			<div class="flex items-center gap-2">
@@ -79,16 +82,21 @@ templ SiteHeader(cfg Page, onLanding bool) {
 						<a href={ templ.SafeURL(sectionHref(onLanding, "pricing")) } class="block py-1">Pricing</a>
 						<a href={ templ.SafeURL(sectionHref(onLanding, "faq")) } class="block py-1">FAQ</a>
 						if cfg.ShowLiteRepo() {
-							<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="block py-1">GitHub</a>
+							<a href={ templ.SafeURL(cfg.LiteRepoHref()) } class="block py-1" data-umami-event="github-lite-click" data-umami-event-location="header-menu">GitHub</a>
 						}
 					</div>
 				</details>
-				<a href={ templ.SafeURL(checkoutHref(cfg, onLanding)) } class="rounded-full bg-go-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.HeaderCTALabel() }</a>
+				if cfg.ThanksPage {
+					<a href={ templ.SafeURL(cfg.HeaderCTAHref(onLanding)) } class="rounded-full bg-go-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-go-400">{ cfg.HeaderCTAText() }</a>
+				} else {
+					<a href={ templ.SafeURL(cfg.HeaderCTAHref(onLanding)) } class="rounded-full bg-go-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-go-400" data-umami-event={ cfg.CTAEventName() } data-umami-event-location="header">{ cfg.HeaderCTAText() }</a>
+				}
 			</div>
 		</div>
 	</header>
 }
 
+// SiteFooter renders legal links and the health status partial.
 templ SiteFooter(cfg Page) {
 	<footer class="border-t border-white/10">
 		<div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-slate-400">
@@ -108,6 +116,7 @@ templ SiteFooter(cfg Page) {
 	</footer>
 }
 
+// ConsentBanner renders the first-party cookie choice dialog.
 templ ConsentBanner(cfg Page) {
 	<div class="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] overflow-y-auto border-t border-white/10 bg-ink-950/95 p-4 shadow-glow backdrop-blur" role="dialog" aria-labelledby="consent-title" aria-describedby="consent-copy">
 		<div class="mx-auto flex max-w-6xl flex-col gap-4">
@@ -142,6 +151,7 @@ templ ConsentBanner(cfg Page) {
 	</div>
 }
 
+// ConsentPreferencesForm renders the cookie preference controls on /cookies.
 templ ConsentPreferencesForm(cfg Page) {
 	<form method="post" action="/consent" hx-post="/consent" hx-swap="none" class="space-y-4">
 		<input type="hidden" name="redirect" value={ cfg.ConsentRedirect }/>
@@ -198,10 +208,3 @@ func sectionHref(onLanding bool, id string) string {
 	return "/#" + id
 }
 
-func checkoutHref(cfg Page, onLanding bool) string {
-	url := cfg.CTAHref()
-	if !onLanding && len(url) > 0 && url[0] == '#' {
-		return "/" + url
-	}
-	return url
-}

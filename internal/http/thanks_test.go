@@ -36,9 +36,12 @@ func TestThanksPage(t *testing.T) {
 		"Check your email for the Polar receipt and download access.",
 		"https://polar.sh/gosprig/portal",
 		"Polar customer portal",
+		"Customer portal",
 		"Unzip the Pro archive.",
 		"cp .env.example .env",
 		"make dev",
+		"needs Docker, or an existing Postgres",
+		"DATABASE_URL",
 		"See the README inside the zip",
 		"help@acme.test",
 		`name="robots" content="noindex"`,
@@ -49,6 +52,18 @@ func TestThanksPage(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("/thanks missing %q", want)
 		}
+	}
+	if strings.Contains(body, "Thanks for buying Acme Go Pro. Check your email") {
+		t.Fatal("/thanks repeats the thank-you sentence after the heading")
+	}
+	if strings.Contains(body, "Join the Pro waitlist") {
+		t.Fatal("/thanks must not show the waitlist CTA")
+	}
+	if strings.Contains(body, "Buy Acme Go Pro") {
+		t.Fatal("/thanks must not show the buy CTA")
+	}
+	if strings.Contains(body, `data-umami-event="buy-pro-click"`) || strings.Contains(body, `data-umami-event="waitlist-click"`) {
+		t.Fatal("/thanks must not attach a sales click event; a pageview is enough")
 	}
 	if strings.Contains(body, "chk_secret_123") || strings.Contains(body, "checkout_id") {
 		t.Fatal("/thanks must not echo checkout_id")
@@ -75,6 +90,29 @@ func TestThanksUsesDefaultPortalWhenUnset(t *testing.T) {
 	}
 	if !strings.Contains(rec.Body.String(), web.DefaultPolarPortal) {
 		t.Fatal("/thanks missing default Polar portal URL")
+	}
+}
+
+func TestThanksWaitlistHeaderUsesPortal(t *testing.T) {
+	srv := waitlistServer(t)
+	req := httptest.NewRequest(http.MethodGet, "/thanks", nil)
+	rec := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	body := rec.Body.String()
+	if strings.Contains(body, "Join the Pro waitlist") {
+		t.Fatal("/thanks must hide the waitlist CTA")
+	}
+	if !strings.Contains(body, "Customer portal") {
+		t.Fatal("/thanks header missing Customer portal")
+	}
+	if !strings.Contains(body, "Check your email for the Polar receipt and download access.") {
+		t.Fatal("/thanks first paragraph should start with the email check")
+	}
+	if strings.Contains(body, "Thanks for buying Acme Go Pro. Check your email") {
+		t.Fatal("/thanks repeats the thank-you sentence after the heading")
 	}
 }
 

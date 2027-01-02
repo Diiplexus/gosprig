@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./web/**/*.templ", "./web/**/*.html"],
+  safelist: ["htmx-indicator", "htmx-request"],
   theme: {
     extend: {
       colors: {

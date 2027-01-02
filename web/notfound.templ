@@ -1,5 +1,6 @@
 package web
 
+// NotFound renders the styled 404 page.
 templ NotFound(cfg Page) {
 	@Layout("Page not found — "+cfg.ProductName, "The page you requested does not exist.", cfg) {
 		@SiteHeader(cfg, false)

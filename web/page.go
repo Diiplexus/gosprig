@@ -10,12 +10,19 @@ const (
 	// LITE_REPO_PUBLIC is true.
 	LiteRepoURL = "https://github.com/Diiplexus/gosprig"
 
+	// DefaultOGImagePath is the fallback Open Graph image path.
 	DefaultOGImagePath = "/static/og.png"
-	OGImageWidth       = 1200
-	OGImageHeight      = 630
-	OGImageType        = "image/png"
+	// OGImageWidth is the Open Graph image width in pixels.
+	OGImageWidth = 1200
+	// OGImageHeight is the Open Graph image height in pixels.
+	OGImageHeight = 630
+	// OGImageType is the Open Graph image MIME type.
+	OGImageType = "image/png"
+	// DefaultProPriceEUR is the default Pro price in euro.
 	DefaultProPriceEUR = 49
-	KeywordPhrase      = "Go SaaS starter kit"
+	// KeywordPhrase is the search phrase kept next to the product name.
+	KeywordPhrase = "Go SaaS starter kit"
+	// DefaultPolarPortal is the Polar customer portal used when POLAR_PORTAL_URL is unset.
 	DefaultPolarPortal = "https://polar.sh/gosprig/portal"
 
 	// LiteScreens is the Lite surface list used on the landing page, README, and llms files.
@@ -71,6 +78,9 @@ type Page struct {
 	DiscloseProProcessors bool
 
 	LiteRepoPublic bool
+
+	// ThanksPage is set on /thanks so the header can swap the sales CTA for the Polar portal.
+	ThanksPage bool
 
 	// CanonicalPath is the clean route path without query strings (e.g. "/privacy").
 	// Empty on 404 so Layout omits the canonical link.
@@ -258,6 +268,34 @@ func (p Page) FinalCTALabel() string {
 		return p.BuyCTALabel()
 	}
 	return "Join the Pro waitlist"
+}
+
+// CTAEventName is the Umami event for Pro buy or waitlist clicks.
+func (p Page) CTAEventName() string {
+	if p.CheckoutLive() {
+		return "buy-pro-click"
+	}
+	return "waitlist-click"
+}
+
+// HeaderCTAHref is the header destination: Polar portal on /thanks, otherwise the sales CTA.
+func (p Page) HeaderCTAHref(onLanding bool) string {
+	if p.ThanksPage {
+		return p.ResolvedPolarPortalURL()
+	}
+	url := p.CTAHref()
+	if !onLanding && len(url) > 0 && url[0] == '#' {
+		return "/" + url
+	}
+	return url
+}
+
+// HeaderCTAText is the header button label.
+func (p Page) HeaderCTAText() string {
+	if p.ThanksPage {
+		return "Customer portal"
+	}
+	return p.HeaderCTALabel()
 }
 
 // ResolvedPolarPortalURL returns the Polar customer portal URL.

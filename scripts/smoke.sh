@@ -233,6 +233,14 @@ if [[ "$REMOTE" -eq 0 ]]; then
     echo "smoke: landing missing buy CTA" >&2
     exit 1
   fi
+  if ! grep -Fq 'data-umami-event="buy-pro-click"' <<<"$landing"; then
+    echo "smoke: landing missing buy-pro-click Umami event" >&2
+    exit 1
+  fi
+  if ! grep -Fq 'data-umami-event-location="pricing"' <<<"$landing"; then
+    echo "smoke: landing missing pricing Umami event location" >&2
+    exit 1
+  fi
   if ! grep -Fq "\"price\":\"${PRO_PRICE_EUR}\"" <<<"$landing"; then
     echo "smoke: JSON-LD missing configured Pro price" >&2
     exit 1
@@ -405,8 +413,28 @@ if ! grep -Fq "Thanks for buying" <<<"$thanks_body"; then
   echo "smoke: GET /thanks missing thank-you copy" >&2
   exit 1
 fi
+if ! grep -Fq "Check your email for the Polar receipt and download access." <<<"$thanks_body"; then
+  echo "smoke: GET /thanks missing the email-check paragraph" >&2
+  exit 1
+fi
+if grep -Eq 'Thanks for buying .+ Pro\. Check your email' <<<"$thanks_body"; then
+  echo "smoke: GET /thanks repeats the thank-you sentence after the heading" >&2
+  exit 1
+fi
+if grep -Fq "Join the Pro waitlist" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks still shows the waitlist CTA" >&2
+  exit 1
+fi
 if ! grep -Fq "Polar customer portal" <<<"$thanks_body"; then
   echo "smoke: GET /thanks missing Polar customer portal link" >&2
+  exit 1
+fi
+if ! grep -Fq "Customer portal" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks header missing Customer portal" >&2
+  exit 1
+fi
+if ! grep -Fq "DATABASE_URL" <<<"$thanks_body"; then
+  echo "smoke: GET /thanks quickstart missing DATABASE_URL note" >&2
   exit 1
 fi
 
@@ -745,6 +773,71 @@ if [[ "$REMOTE" -eq 0 ]]; then
   rm -f "$UMAMI_LOG"
   if [[ "$umami_status" -ne 0 ]]; then
     echo "smoke: Umami server did not shut down cleanly (exit $umami_status)" >&2
+    exit 1
+  fi
+
+  WAITLIST_PORT=$((PORT + 2))
+  WAITLIST_ADDR="127.0.0.1:${WAITLIST_PORT}"
+  WAITLIST_BASE="http://${WAITLIST_ADDR}"
+  WAITLIST_LOG="$(mktemp -t gosprig-smoke-waitlist.XXXXXX)"
+  DATABASE_URL= \
+    PRODUCT_NAME="$PRODUCT_NAME" \
+    CHECKOUT_URL= \
+    SUPPORT_EMAIL="$SUPPORT_EMAIL" \
+    DOMAIN="$DOMAIN" \
+    PRO_PRICE_EUR="$PRO_PRICE_EUR" \
+    LITE_REPO_PUBLIC=true \
+    UMAMI_WEBSITE_ID= \
+    HTTP_ADDR="$WAITLIST_ADDR" \
+    "$BIN" >"$WAITLIST_LOG" 2>&1 &
+  WAITLIST_PID=$!
+  waitlist_ready=0
+  for _ in $(seq 1 50); do
+    if curl -fsS "$WAITLIST_BASE/healthz" >/dev/null 2>&1; then
+      waitlist_ready=1
+      break
+    fi
+    if ! kill -0 "$WAITLIST_PID" 2>/dev/null; then
+      echo "smoke: waitlist server exited before becoming ready" >&2
+      cat "$WAITLIST_LOG" >&2
+      rm -f "$WAITLIST_LOG"
+      exit 1
+    fi
+    sleep 0.1
+  done
+  if [[ "$waitlist_ready" -ne 1 ]]; then
+    echo "smoke: waitlist server did not become ready on $WAITLIST_BASE" >&2
+    cat "$WAITLIST_LOG" >&2
+    kill -TERM "$WAITLIST_PID" 2>/dev/null || true
+    rm -f "$WAITLIST_LOG"
+    exit 1
+  fi
+  waitlist_landing="$(curl -fsS "$WAITLIST_BASE/")"
+  if ! grep -Fq 'data-umami-event="waitlist-click"' <<<"$waitlist_landing"; then
+    echo "smoke: waitlist landing missing waitlist-click Umami event" >&2
+    kill -TERM "$WAITLIST_PID" 2>/dev/null || true
+    rm -f "$WAITLIST_LOG"
+    exit 1
+  fi
+  if ! grep -Fq 'data-umami-event="github-lite-click"' <<<"$waitlist_landing"; then
+    echo "smoke: public landing missing github-lite-click Umami event" >&2
+    kill -TERM "$WAITLIST_PID" 2>/dev/null || true
+    rm -f "$WAITLIST_LOG"
+    exit 1
+  fi
+  waitlist_thanks="$(curl -fsS "$WAITLIST_BASE/thanks")"
+  if grep -Fq "Join the Pro waitlist" <<<"$waitlist_thanks"; then
+    echo "smoke: waitlist /thanks still shows the waitlist CTA" >&2
+    kill -TERM "$WAITLIST_PID" 2>/dev/null || true
+    rm -f "$WAITLIST_LOG"
+    exit 1
+  fi
+  kill -TERM "$WAITLIST_PID"
+  wait "$WAITLIST_PID"
+  waitlist_status=$?
+  rm -f "$WAITLIST_LOG"
+  if [[ "$waitlist_status" -ne 0 ]]; then
+    echo "smoke: waitlist server did not shut down cleanly (exit $waitlist_status)" >&2
     exit 1
   fi
 fi

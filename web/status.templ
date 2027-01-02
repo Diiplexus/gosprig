@@ -1,5 +1,6 @@
 package web
 
+// StatusOK renders the healthy status partial.
 templ StatusOK() {
 	<span class="inline-flex items-center gap-2 text-emerald-400">
 		<span class="h-2 w-2 rounded-full bg-emerald-400"></span>
@@ -7,6 +8,7 @@ templ StatusOK() {
 	</span>
 }
 
+// StatusError renders the unhealthy status partial.
 templ StatusError() {
 	<span class="inline-flex items-center gap-2 text-rose-400">
 		<span class="h-2 w-2 rounded-full bg-rose-400"></span>

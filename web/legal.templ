@@ -1,5 +1,6 @@
 package web
 
+// Privacy renders the privacy policy page.
 templ Privacy(cfg Page) {
 	@Layout("Privacy Policy — "+cfg.ProductName, "How "+cfg.LegalEntityName+" processes personal data under GDPR and CCPA/CPRA.", cfg) {
 		@SiteHeader(cfg, false)
@@ -23,7 +24,7 @@ templ Privacy(cfg Page) {
 				<li>Cookie preference data stored in the first-party <code>consent_prefs</code> cookie.</li>
 				<li>Messages you send to { cfg.LegalContactEmail }.</li>
 				if cfg.UmamiEnabled() {
-					<li>Aggregated Umami Cloud statistics (EU region). Umami sets no cookies. Global Privacy Control and Do Not Track turn this measurement off.</li>
+					<li>Aggregated Umami Cloud statistics (EU region), including pageviews and click events for checkout, waitlist, and Lite GitHub links. Those events contain no personal data. Umami sets no cookies. Global Privacy Control and Do Not Track turn this measurement off.</li>
 				}
 				if cfg.DiscloseProProcessors {
 					<li>Account data: email address, password hash, plan and payment status, consent timestamps, and session metadata.</li>
@@ -36,7 +37,7 @@ templ Privacy(cfg Page) {
 				<li><strong>Provide the website and keep it secure</strong> — legitimate interests (Art. 6(1)(f) GDPR) and, where a cookie is strictly necessary, ePrivacy exemption.</li>
 				<li><strong>Remember cookie choices</strong> — legal obligation / strictly necessary storage.</li>
 				if cfg.UmamiEnabled() {
-					<li><strong>Aggregated statistics</strong> — legitimate interests (Art. 6(1)(f) GDPR). The site uses Umami Cloud in the EU region, sets no cookies, and keeps aggregated statistics only. Global Privacy Control and Do Not Track turn it off.</li>
+					<li><strong>Aggregated statistics</strong> — legitimate interests (Art. 6(1)(f) GDPR). The site uses Umami Cloud in the EU region, sets no cookies, and keeps aggregated statistics only, including click events for checkout, waitlist, and Lite GitHub links. Those events contain no personal data. Global Privacy Control and Do Not Track turn it off.</li>
 				} else {
 					<li><strong>Optional analytics</strong> — consent (Art. 6(1)(a) GDPR and ePrivacy). Analytics stay off until you opt in, and stay off when your browser sends Global Privacy Control.</li>
 				}
@@ -51,7 +52,7 @@ templ Privacy(cfg Page) {
 			<p>We use hosting and infrastructure providers acting on our instructions. We do not sell personal information.</p>
 			if cfg.UmamiEnabled() {
 				<ul>
-					<li><strong>Umami Cloud (EU region)</strong> — cookieless aggregated statistics. Global Privacy Control and Do Not Track turn it off.</li>
+					<li><strong>Umami Cloud (EU region)</strong> — cookieless aggregated statistics, including click events with no personal data. Global Privacy Control and Do Not Track turn it off.</li>
 				</ul>
 			}
 			if cfg.DiscloseProProcessors {
@@ -100,7 +101,7 @@ templ Privacy(cfg Page) {
 			if cfg.DiscloseProProcessors {
 				<p><strong>Categories of personal information collected:</strong> identifiers (such as IP address and email), internet activity (request logs and, if you opt in, analytics), and commercial information related to your plan.</p>
 			} else if cfg.UmamiEnabled() {
-				<p><strong>Categories of personal information collected:</strong> identifiers (such as IP address), internet activity (request logs and cookieless aggregated Umami Cloud statistics), and messages you send to our contact email.</p>
+				<p><strong>Categories of personal information collected:</strong> identifiers (such as IP address), internet activity (request logs and cookieless aggregated Umami Cloud statistics, including click events with no personal data), and messages you send to our contact email.</p>
 			} else {
 				<p><strong>Categories of personal information collected:</strong> identifiers (such as IP address), internet activity (request logs and, if you opt in, analytics), and messages you send to our contact email.</p>
 			}
@@ -132,6 +133,7 @@ templ Privacy(cfg Page) {
 	}
 }
 
+// Terms renders the terms of service page.
 templ Terms(cfg Page) {
 	@Layout("Terms of Service — "+cfg.ProductName, "Terms of Service for "+cfg.ProductName+".", cfg) {
 		@SiteHeader(cfg, false)
@@ -187,6 +189,7 @@ templ Terms(cfg Page) {
 	}
 }
 
+// Cookies renders the cookie policy and preference page.
 templ Cookies(cfg Page) {
 	@Layout("Cookie Policy — "+cfg.ProductName, "Cookie Policy and privacy choices for "+cfg.ProductName+".", cfg) {
 		@SiteHeader(cfg, false)
@@ -195,7 +198,7 @@ templ Cookies(cfg Page) {
 			<p>
 				This Cookie Policy explains how { cfg.LegalEntityName } uses cookies and similar storage on { cfg.ProductName }.
 				if cfg.UmamiEnabled() {
-					The site uses Umami Cloud (EU region) for aggregated statistics only. Umami sets no cookies. Global Privacy Control and Do Not Track turn it off.
+					The site uses Umami Cloud (EU region) for aggregated statistics only, including pageviews and click events for checkout, waitlist, and Lite GitHub links. Those events contain no personal data. Umami sets no cookies. Global Privacy Control and Do Not Track turn it off.
 				} else {
 					Optional analytics cookies stay off until you opt in. We honor Global Privacy Control.
 				}
@@ -230,7 +233,7 @@ templ Cookies(cfg Page) {
 			if cfg.UmamiEnabled() {
 				<h2>Umami Cloud statistics</h2>
 				<p>
-					The site uses Umami Cloud (EU region). Umami sets no cookies and keeps aggregated statistics only.
+					The site uses Umami Cloud (EU region). Umami sets no cookies and keeps aggregated statistics only, including click events for checkout, waitlist, and Lite GitHub links. Those events contain no personal data.
 					Global Privacy Control and Do Not Track turn it off.
 				</p>
 			} else {
@@ -295,6 +298,7 @@ templ Cookies(cfg Page) {
 	}
 }
 
+// LegalArticle renders a legal or thanks article with a back link and heading.
 templ LegalArticle(cfg Page, heading string) {
 	<main class="mx-auto max-w-3xl px-4 py-16">
 		<p>

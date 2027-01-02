@@ -21,6 +21,9 @@ func TestUmamiDisabledByDefault(t *testing.T) {
 	if strings.Contains(body, "cloud.umami.is") || strings.Contains(body, "data-website-id") {
 		t.Fatal("landing must not load Umami when UMAMI_WEBSITE_ID is unset")
 	}
+	if !strings.Contains(body, `name="htmx-config" content="{&#34;includeIndicatorStyles&#34;:false}"`) && !strings.Contains(body, `name="htmx-config" content='{"includeIndicatorStyles":false}'`) {
+		t.Fatal("layout must disable HTMX injected indicator styles")
+	}
 	if !strings.Contains(body, "Optional analytics stay off unless you allow them.") {
 		t.Fatal("kit banner must keep the consent-gated analytics sentence when Umami is unset")
 	}
