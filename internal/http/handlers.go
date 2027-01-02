@@ -34,6 +34,7 @@ func (s *Server) page(r *http.Request) web.Page {
 		PublicURL:          s.cfg.PublicURL(),
 		ProPriceEUR:        s.cfg.PriceEUR(),
 		PolarPortalURL:     s.cfg.PolarPortalURL,
+		UmamiWebsiteID:     s.cfg.UmamiWebsiteID,
 		LiteRepoPublic:     s.cfg.LiteRepoPublic,
 		LegalEntityName:    s.cfg.LegalEntityName,
 		LegalAddress:       s.cfg.LegalAddressOrFallback(),

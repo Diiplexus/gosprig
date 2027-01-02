@@ -96,6 +96,7 @@ if [[ "$REMOTE" -eq 0 ]]; then
     DOMAIN="$DOMAIN" \
     PRO_PRICE_EUR="$PRO_PRICE_EUR" \
     LITE_REPO_PUBLIC=false \
+    UMAMI_WEBSITE_ID= \
     LEGAL_ENTITY_NAME="$LEGAL_ENTITY_NAME" \
     LEGAL_ADDRESS="$LEGAL_ADDRESS" \
     LEGAL_JURISDICTION="$LEGAL_JURISDICTION" \
@@ -234,6 +235,19 @@ if [[ "$REMOTE" -eq 0 ]]; then
   fi
   if ! grep -Fq "\"price\":\"${PRO_PRICE_EUR}\"" <<<"$landing"; then
     echo "smoke: JSON-LD missing configured Pro price" >&2
+    exit 1
+  fi
+  if ! grep -Fq '"valueAddedTaxIncluded":false' <<<"$landing"; then
+    echo "smoke: JSON-LD missing valueAddedTaxIncluded=false" >&2
+    exit 1
+  fi
+  if grep -Fq "cloud.umami.is/script.js" <<<"$landing"; then
+    echo "smoke: landing loaded Umami while UMAMI_WEBSITE_ID is unset" >&2
+    exit 1
+  fi
+  landing_headers="$(smoke_curl -sS -D - -o /dev/null "$BASE/")"
+  if grep -qi '^Content-Security-Policy:' <<<"$landing_headers"; then
+    echo "smoke: CSP changed while UMAMI_WEBSITE_ID is unset" >&2
     exit 1
   fi
 fi
@@ -649,6 +663,78 @@ if [[ "$REMOTE" -eq 0 ]]; then
     cat "$LOG" >&2
     exit 1
   fi
+
+  UMAMI_PORT=$((PORT + 1))
+  UMAMI_ADDR="127.0.0.1:${UMAMI_PORT}"
+  UMAMI_BASE="http://${UMAMI_ADDR}"
+  UMAMI_LOG="$(mktemp -t gosprig-smoke-umami.XXXXXX)"
+  UMAMI_ID="0190e2fa-e480-4f3f-a044-1f13dda897fc"
+  DATABASE_URL= \
+    PRODUCT_NAME="$PRODUCT_NAME" \
+    CHECKOUT_URL="$CHECKOUT_URL" \
+    SUPPORT_EMAIL="$SUPPORT_EMAIL" \
+    DOMAIN="$DOMAIN" \
+    PRO_PRICE_EUR="$PRO_PRICE_EUR" \
+    LITE_REPO_PUBLIC=false \
+    UMAMI_WEBSITE_ID="$UMAMI_ID" \
+    HTTP_ADDR="$UMAMI_ADDR" \
+    "$BIN" >"$UMAMI_LOG" 2>&1 &
+  UMAMI_PID=$!
+  umami_ready=0
+  for _ in $(seq 1 50); do
+    if curl -fsS "$UMAMI_BASE/healthz" >/dev/null 2>&1; then
+      umami_ready=1
+      break
+    fi
+    if ! kill -0 "$UMAMI_PID" 2>/dev/null; then
+      echo "smoke: Umami server exited before becoming ready" >&2
+      cat "$UMAMI_LOG" >&2
+      rm -f "$UMAMI_LOG"
+      exit 1
+    fi
+    sleep 0.1
+  done
+  if [[ "$umami_ready" -ne 1 ]]; then
+    echo "smoke: Umami server did not become ready on $UMAMI_BASE" >&2
+    cat "$UMAMI_LOG" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  umami_landing="$(curl -fsS "$UMAMI_BASE/")"
+  if ! grep -Fq "https://cloud.umami.is/script.js" <<<"$umami_landing"; then
+    echo "smoke: Umami landing missing cloud.umami.is script" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  if ! grep -Fq "data-website-id=\"${UMAMI_ID}\"" <<<"$umami_landing"; then
+    echo "smoke: Umami landing missing data-website-id" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  if ! grep -Fq 'data-do-not-track="true"' <<<"$umami_landing"; then
+    echo "smoke: Umami landing missing data-do-not-track" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  umami_gpc="$(curl -fsS -H "Sec-GPC: 1" "$UMAMI_BASE/")"
+  if grep -Fq "cloud.umami.is/script.js" <<<"$umami_gpc"; then
+    echo "smoke: Umami script rendered with Sec-GPC: 1" >&2
+    kill -TERM "$UMAMI_PID" 2>/dev/null || true
+    rm -f "$UMAMI_LOG"
+    exit 1
+  fi
+  kill -TERM "$UMAMI_PID"
+  wait "$UMAMI_PID"
+  umami_status=$?
+  rm -f "$UMAMI_LOG"
+  if [[ "$umami_status" -ne 0 ]]; then
+    echo "smoke: Umami server did not shut down cleanly (exit $umami_status)" >&2
+    exit 1
+  fi
 fi
 
-echo "smoke: ok (healthz, landing env copy, legal pages with site nav, /thanks, consent accept/reject, GPC, canonicals, robots/sitemap/llms, styled 404, brand scan, no localhost SEO URLs)"
+echo "smoke: ok (healthz, landing env copy, legal pages with site nav, /thanks, consent accept/reject, GPC, canonicals, robots/sitemap/llms, Umami off/on/GPC, styled 404, brand scan, no localhost SEO URLs)"

@@ -342,6 +342,7 @@ func TestLoadConfigDefaults(t *testing.T) {
 	t.Setenv("HTTP_ADDR", "")
 	t.Setenv("PRO_PRICE_EUR", "")
 	t.Setenv("POLAR_PORTAL_URL", "")
+	t.Setenv("UMAMI_WEBSITE_ID", "")
 	t.Setenv("LITE_REPO_PUBLIC", "")
 	t.Setenv("LEGAL_ENTITY_NAME", "")
 	t.Setenv("LEGAL_ADDRESS", "")
@@ -379,6 +380,9 @@ func TestLoadConfigDefaults(t *testing.T) {
 	}
 	if cfg.PolarPortalURL != "https://polar.sh/gosprig/portal" {
 		t.Fatalf("PolarPortalURL = %q", cfg.PolarPortalURL)
+	}
+	if cfg.UmamiWebsiteID != "" {
+		t.Fatalf("UmamiWebsiteID = %q, want empty", cfg.UmamiWebsiteID)
 	}
 	if cfg.OGImageURL() != "http://localhost:8080/static/og.png" {
 		t.Fatalf("OGImageURL = %q", cfg.OGImageURL())

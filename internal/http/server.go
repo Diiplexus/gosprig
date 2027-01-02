@@ -59,5 +59,5 @@ func (s *Server) routes() {
 
 // Handler returns the root handler with middleware applied.
 func (s *Server) Handler() http.Handler {
-	return recoverer(securityHeaders(logging(s.canonicalRedirect(s.mux))))
+	return recoverer(s.securityHeaders(logging(s.canonicalRedirect(s.mux))))
 }

@@ -37,6 +37,9 @@ templ Layout(title, description string, cfg Page) {
 			<link rel="apple-touch-icon" href={ cfg.StaticHref("/static/apple-touch-icon.png") }/>
 			<link rel="stylesheet" href={ cfg.StaticHref("/static/css/app.css") }/>
 			<script src={ cfg.StaticHref("/static/js/htmx.min.js") } defer></script>
+			if cfg.ShowUmamiScript() {
+				<script defer src="https://cloud.umami.is/script.js" data-website-id={ cfg.UmamiWebsiteID } data-do-not-track="true"></script>
+			}
 		</head>
 		<body class="min-h-full grid-bg">
 			<div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,173,216,0.16),_transparent_55%)]"></div>

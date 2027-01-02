@@ -27,6 +27,7 @@ type Config struct {
 	HTTPAddr       string
 	ProPriceEUR    int
 	PolarPortalURL string
+	UmamiWebsiteID string
 
 	LegalEntityName    string
 	LegalAddress       string
@@ -51,6 +52,7 @@ func LoadConfig() Config {
 		HTTPAddr:           envOr("HTTP_ADDR", ":8080"),
 		ProPriceEUR:        envInt("PRO_PRICE_EUR", defaultProPriceEUR),
 		PolarPortalURL:     envOr("POLAR_PORTAL_URL", defaultPolarPortal),
+		UmamiWebsiteID:     strings.TrimSpace(os.Getenv("UMAMI_WEBSITE_ID")),
 		LegalEntityName:    envOr("LEGAL_ENTITY_NAME", defaultProductName),
 		LegalAddress:       envOr("LEGAL_ADDRESS", ""),
 		LegalJurisdiction:  envOr("LEGAL_JURISDICTION", "Italy (EU)"),

@@ -17,7 +17,7 @@ The live gosprig.dev deploy command is unchanged:
 fly deploy --ha=false
 ```
 
-That command reads `fly.toml`. The file currently sets `app = "gosprig"`, `PUBLIC_URL=https://gosprig.dev`, `DOMAIN=gosprig.dev`, and `LITE_REPO_PUBLIC=true`, so a plain deploy keeps the GitHub links on the official landing. If you are deploying your own product, change those values first. Leaving them in place keeps the official landing deploy working and would otherwise point a kit deploy at the official Fly app name and domain.
+That command reads `fly.toml`. The file currently sets `app = "gosprig"`, `PUBLIC_URL=https://gosprig.dev`, `DOMAIN=gosprig.dev`, `LITE_REPO_PUBLIC=true`, and `UMAMI_WEBSITE_ID` to the official public Umami Cloud ID, so a plain deploy keeps the GitHub links and cookieless statistics on the official landing. If you are deploying your own product, change those values first, including `UMAMI_WEBSITE_ID`. Leaving them in place keeps the official landing deploy working and would otherwise point a kit deploy at the official Fly app name, domain, and Umami website.
 
 ### Official landing (gosprig.dev)
 
@@ -34,7 +34,7 @@ curl -fsS https://gosprig.dev/healthz
 curl -fsS -H "Host: gosprig.fly.dev" https://gosprig.dev/healthz
 ```
 
-`fly.toml` sets `HTTP_ADDR`, `PUBLIC_URL`, `DOMAIN`, `PRODUCT_NAME`, `PRO_PRICE_EUR`, and `LITE_REPO_PUBLIC=true`. Leave `CHECKOUT_URL` unset until the Polar checkout link is ready; the landing then shows the Pro waitlist. `SUPPORT_EMAIL`, `POLAR_PORTAL_URL`, and `LEGAL_*` are optional and default in the app (`SUPPORT_EMAIL` defaults to `hello@gosprig.dev`, `POLAR_PORTAL_URL` defaults to `https://polar.sh/gosprig/portal`). No secret is required for this landing-only deploy.
+`fly.toml` sets `HTTP_ADDR`, `PUBLIC_URL`, `DOMAIN`, `PRODUCT_NAME`, `PRO_PRICE_EUR`, `LITE_REPO_PUBLIC=true`, and `UMAMI_WEBSITE_ID`. Leave `CHECKOUT_URL` unset until the Polar checkout link is ready; the landing then shows the Pro waitlist. `SUPPORT_EMAIL`, `POLAR_PORTAL_URL`, and `LEGAL_*` are optional and default in the app (`SUPPORT_EMAIL` defaults to `hello@gosprig.dev`, `POLAR_PORTAL_URL` defaults to `https://polar.sh/gosprig/portal`). No secret is required for this landing-only deploy.
 
 ### Open Pro sales
 
@@ -55,7 +55,7 @@ Managed Postgres is optional later. Attach it only when a feature needs a databa
 
 ### Kit deploy on Fly.io
 
-1. Edit `fly.toml`: set `app` to your Fly app name, and set `PUBLIC_URL`, `DOMAIN`, and `PRODUCT_NAME` to your values. Set `LITE_REPO_PUBLIC` to `false` unless you want the landing to link to `https://github.com/Diiplexus/gosprig`. That GitHub URL is hardcoded in `web/page.go` and `internal/http/config.go`.
+1. Edit `fly.toml`: set `app` to your Fly app name, and set `PUBLIC_URL`, `DOMAIN`, and `PRODUCT_NAME` to your values. Set `LITE_REPO_PUBLIC` to `false` unless you want the landing to link to `https://github.com/Diiplexus/gosprig`. That GitHub URL is hardcoded in `web/page.go` and `internal/http/config.go`. Change or remove `UMAMI_WEBSITE_ID`; the checked-in value is the official gosprig.dev Umami Cloud website ID.
 2. Set `SUPPORT_EMAIL` and the `LEGAL_*` values in `fly.toml` `[env]` or with `fly secrets` / `fly deploy` env flags. The code defaults still mention gosprig if you leave them unset.
 3. Create your app: `fly apps create <your-app>`.
 4. Deploy with the same command shape: `fly deploy --ha=false`.
@@ -134,6 +134,7 @@ Set these in `.env` **before** `docker compose -f docker-compose.prod.yml up`. T
 | `SUPPORT_EMAIL` | `hello@gosprig.dev` | Footer and `mailto:` links. Code default if unset. Set the address you actually monitor |
 | `PRO_PRICE_EUR` | `49` | Landing, JSON-LD offers, and llms price, shown as €49 + VAT |
 | `LITE_REPO_PUBLIC` | `true` | Shows `https://github.com/Diiplexus/gosprig` on the landing, llms files, and JSON-LD. Code default is `false`. Kit users should leave this `false` unless they want that official GitHub URL, or they should change the hardcoded URL first |
+| `UMAMI_WEBSITE_ID` | official public ID in `fly.toml`; leave empty in `.env` unless you have your own | Empty disables Umami. When set, the layout loads cookieless Umami Cloud unless `Sec-GPC: 1`. Kit users must change or remove the official ID |
 | `LEGAL_ENTITY_NAME` | your legal name | Controller / contracting party on `/privacy`, `/terms`, and `/cookies` |
 | `LEGAL_ADDRESS` | your postal address | Shown on the legal pages |
 | `LEGAL_JURISDICTION` | `Italy (EU)` is the code default | Governing law on `/terms` |

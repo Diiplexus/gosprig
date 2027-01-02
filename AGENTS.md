@@ -35,7 +35,8 @@ scripts/smoke.sh   boot the binary and assert health, legal, consent, SEO files
 - `POLAR_PORTAL_URL` defaults to `https://polar.sh/gosprig/portal` and is linked from `/thanks`.
 - `SUPPORT_EMAIL` defaults to `hello@gosprig.dev`.
 - `LITE_REPO_PUBLIC` defaults to `false` in code. `fly.toml` sets it to `true` so the official landing keeps GitHub links after `fly deploy --ha=false`.
-- Kit users must replace `fly.toml` `app`, domain, product env, and `LITE_REPO_PUBLIC` before `fly deploy --ha=false`. The checked-in Fly config is the official landing config.
+- `UMAMI_WEBSITE_ID` defaults to empty. When set, the layout loads cookieless Umami Cloud unless `Sec-GPC: 1`. `fly.toml` sets the official public website ID. Kit users must change or remove it.
+- Kit users must replace `fly.toml` `app`, domain, product env, `LITE_REPO_PUBLIC`, and `UMAMI_WEBSITE_ID` before `fly deploy --ha=false`. The checked-in Fly config is the official landing config.
 
 ## Verification
 

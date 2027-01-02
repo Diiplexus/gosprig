@@ -49,6 +49,7 @@ type Page struct {
 	PublicURL      string
 	ProPriceEUR    int
 	PolarPortalURL string
+	UmamiWebsiteID string
 
 	LegalEntityName    string
 	LegalAddress       string
@@ -265,6 +266,16 @@ func (p Page) ResolvedPolarPortalURL() string {
 		return p.PolarPortalURL
 	}
 	return DefaultPolarPortal
+}
+
+// UmamiEnabled reports whether a Umami Cloud website ID is configured.
+func (p Page) UmamiEnabled() bool {
+	return strings.TrimSpace(p.UmamiWebsiteID) != ""
+}
+
+// ShowUmamiScript reports whether the cookieless Umami snippet should render.
+func (p Page) ShowUmamiScript() bool {
+	return p.UmamiEnabled() && !p.GPCEnabled
 }
 
 // LiteRepoHref is the Lite repository URL.
